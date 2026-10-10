@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sista Glöden">
+  <meta name="theme-color" content="#0b1622">
+  <title>Sista Glöden</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="res"></header>
+  <main id="view"></main>
+  <nav id="nav">
+    <button data-tab="city"><span>🏠</span>Stad</button>
+    <button data-tab="troops"><span>⚔️</span>Trupper</button>
+    <button data-tab="heroes"><span>⭐</span>Hjältar</button>
+    <button data-tab="expedition"><span>🗺️</span>Expedition</button>
+    <button data-tab="quests"><span>📜</span>Uppdrag</button>
+  </nav>
+  <div id="toasts"></div>
+  <div id="modal" hidden><div id="modal-body"></div></div>
+  <script type="module">
+    import { start } from './js/ui.js';
+    start();
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
