@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
 <title>Dinons mattespel</title>
-<meta name="claude:search" content="Six simple Swedish maths games for young children with a knitted-style dinosaur: count eggs, find the most, feed the dinosaur, plus, minus and next number. Pictures come first, with few words, short spoken sentences and no timer. Navy, brown and red, with large rounded buttons.">
+<meta name="claude:search" content="Eight simple Swedish maths games for young children with a knitted-style dinosaur: count eggs, find the most, feed the dinosaur, plus, minus, next number, patterns and positions. Each finished round hatches a small dinosaur to collect, and difficulty adapts. Pictures come first, with few words, short spoken sentences and no timer. Navy, brown and red, with large rounded buttons.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -12,16 +12,27 @@ main{max-width:760px;margin:auto;padding:14px 16px 28px;display:grid;gap:14px}
 h1{margin:0;font-size:clamp(32px,8vw,48px);line-height:1.05}p{margin:0}
 #dino{width:100%;overflow:visible;transform-origin:50% 100%}
 .top{display:grid;grid-template-columns:minmax(0,1fr) 40%;align-items:center;gap:12px}
-#ask .say{background:var(--cream);color:var(--ink);border-radius:22px;padding:14px 16px;font-size:clamp(22px,6vw,32px);font-weight:600;line-height:1.2;min-height:88px;display:flex;align-items:center}
+#ask .say{background:var(--cream);color:var(--ink);border-radius:22px;padding:14px 16px;font-size:clamp(21px,5.6vw,30px);font-weight:600;line-height:1.2;min-height:88px;display:flex;align-items:center}
 #ask{grid-template-columns:34% minmax(0,1fr)}#ask #dino{max-height:150px}
 button{font:inherit;font-weight:600;color:var(--ink);background:var(--cream);border:0;border-radius:20px;min-height:56px;padding:8px 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 0 #c9b998}
 button:active{transform:translateY(4px);box-shadow:none}
 button:focus-visible,summary:focus-visible{outline:4px solid var(--peach);outline-offset:3px}
-#menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+#menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
 #menu button{display:grid;gap:4px;grid-template-rows:84px auto;font-size:21px}
 #menu span{display:flex;flex-wrap:wrap;gap:5px;align-items:center;align-content:center;justify-content:center;font-size:34px;font-weight:700;color:var(--red)}
-#menu i{width:20px;height:25px}
-#lv{display:flex;gap:10px}#lv button{flex:1;font-size:22px;background:#2c4c74;color:var(--cream);box-shadow:none}#lv [aria-pressed=true]{background:var(--cream);color:var(--ink)}
+#menu i{width:20px;height:25px}#menu i.apple{width:26px;height:26px}#menu .apple:before{top:-5px}
+h2{margin:0 0 10px;font-size:26px;line-height:1.1;display:flex;justify-content:space-between}h2 span{color:var(--peach);font-size:20px}h3{margin:20px 0 4px;font-size:20px}
+#menu svg{height:80px}
+#kids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#kids>*{aspect-ratio:1;border-radius:16px;min-height:0;padding:5px;position:relative;display:grid;place-items:center}
+#kids div{background:#294a70}#kids div i{width:40%;height:50%;background:#3b5f88}#kids svg,.born svg{width:100%;height:100%;overflow:visible}
+#kids small{position:absolute;right:-4px;top:-6px;background:var(--red);color:#fff;border-radius:12px;padding:0 7px;font-size:14px}
+.born{width:210px;height:210px}.new{animation:pop .5s}.born{animation:pop .7s}@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.12)}}
+.st{display:grid;grid-template-columns:1.1fr 1fr 1.3fr;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid #35567c}.bars{display:flex;gap:4px;align-items:end;min-height:29px;font-size:15px}.bars u{width:9px;background:var(--peach);border-radius:3px}
+#addform{display:flex;gap:8px;margin-top:8px}input,select{font:inherit;color:var(--ink);background:var(--cream);border:0;border-radius:14px;min-height:52px;padding:8px 14px;width:100%}
+#own{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#own button,#reset{min-height:44px;background:#2c4c74;color:var(--cream);box-shadow:none;border-radius:14px;overflow-wrap:anywhere}#reset{margin-top:14px}
+#addform button{flex:none}.ck{display:flex;align-items:center;gap:12px;min-height:52px}.ck input{width:26px;min-height:26px;accent-color:var(--peach)}
+.star{border-radius:0;background:#e2a400;width:54px;height:54px;clip-path:polygon(50% 2%,63% 36%,98% 38%,71% 60%,80% 95%,50% 75%,20% 95%,29% 60%,2% 38%,37% 36%)}
+#pick.pics button{display:grid;place-items:center;min-height:110px}#pick.pics svg{width:100%;max-height:110px}#board.pos svg{height:180px;max-width:100%}
 .bar{display:flex;justify-content:space-between;align-items:center}
 .bar button{width:60px;height:56px;padding:12px}.bar svg{width:100%;height:100%}
 #prog{display:flex;gap:7px}#prog i{width:22px;height:27px;background:#36587f}#prog i.on{background:var(--peach)}
@@ -45,11 +56,11 @@ i.apple,#board button.apple{border-radius:46% 46% 50% 50%;background:var(--red);
 #pick button{font-size:46px;line-height:1;min-height:92px;padding:8px 4px}
 #pick small{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px auto 0;width:66px}#pick u{width:10px;height:10px;border-radius:50%;background:var(--navy)}
 #pick .no{opacity:.3}#pick .yes,.nest.yes{outline:6px solid #8fd18a;outline-offset:2px}
-.go{background:#8fd18a;box-shadow:0 5px 0 #4f8d4b;min-height:92px;width:100%}.go svg{width:58px;height:58px;display:block;margin:auto}
+.go{background:#8fd18a;box-shadow:0 5px 0 #4f8d4b;min-height:84px;width:100%}.go svg{width:58px;height:58px;display:block;margin:auto}
 details{background:var(--deep);border-radius:20px;padding:12px 16px}summary{cursor:pointer;min-height:32px;font-weight:600}li{margin:6px 0}ul{padding-left:20px;margin:8px 0}
 @keyframes hop{30%{transform:translateY(-20px) rotate(-4deg)}60%{transform:none}80%{transform:translateY(-8px)}}.hop{animation:hop .8s}
-@media(prefers-reduced-motion:reduce){.hop{animation:none}}
-@media(min-width:600px){#menu{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.hop,.new,.born{animation:none}}
+@media(min-width:600px){#menu{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:480px){i{width:40px;height:49px}.eggs{gap:6px}#board{padding:14px 8px;gap:8px}.car{width:54px;height:54px}}
 </style></head><body><main>
 <section id="home" style="display:grid;gap:16px">
@@ -68,15 +79,23 @@ details{background:var(--deep);border-radius:20px;padding:12px 16px}summary{curs
 <path d="M88 156l16 5-10 14zM116 161l16-3-6 15z" fill="#fff6e6"/>
 <path d="M206 206C184 196 164 210 146 208C128 204 124 226 140 234C166 248 200 244 212 226Z" fill="#c62836"/>
 </svg></div></div>
-<div id="lv" role="group" aria-label="Hur stora tal"><button id="lv5">1 till 5</button><button id="lv10">1 till 10</button></div>
 <div id="menu"></div>
-<details><summary>För vuxna</summary><ul>
+<section id="nest"><h2>Mina dinosar <span id="found"></span></h2><div id="kids"></div></section>
+<details><summary>För vuxna</summary>
+<h3>Så går det</h3><p>Högre stapel betyder fler rätt på första försöket. Varje stapel är en runda.</p><div id="stats"></div>
+<h3>Egna peppord</h3><p>Skriv det ni brukar säga hemma, gärna med barnets namn. Orden blandas in när svaret är rätt.</p>
+<form id="addform"><input id="word" maxlength="40" autocomplete="off" aria-label="Eget peppord" placeholder="Till exempel: Heja dig!"><button>Lägg till</button></form><div id="own"></div>
+<h3>Inställningar</h3>
+<label for="level">Svårighet</label><select id="level"><option value="auto">Anpassas efter barnet</option><option value="0">Tal till 3</option><option value="1">Tal till 5</option><option value="2">Tal till 7</option><option value="3">Tal till 10</option></select>
+<label class="ck"><input type="checkbox" id="snd"> Läs upp automatiskt</label>
+<p id="voice"></p>
+<h3>Tips</h3><ul>
 <li>Spela gärna bredvid. Säg det barnet gör med få ord: ”Du tog fyra.”</li>
 <li>Vänta några sekunder innan du hjälper till. Spelen har ingen klocka.</li>
-<li>Högtalaren säger meningen igen, hur många gånger som helst.</li>
 <li>Säger barnet fel ord, upprepa meningen rätt i stället för att rätta.</li>
-<li>Börja med 1 till 5. Byt när det går lätt. En runda är fem uppgifter.</li></ul>
-<p id="voice"></p></details>
+<li>Använd orden i vardagen: flest, under, bredvid, sen.</li>
+<li>Två eller tre rundor räcker. Sluta gärna medan det är roligt.</li></ul>
+<p id="saved">Framstegen sparas på den här enheten.</p><button id="reset">Börja om från början</button></details>
 </section>
 <section id="play" style="display:grid;gap:14px" hidden>
 <div class="bar"><button id="back" aria-label="Hem"><svg viewBox="0 0 32 32"><path d="M2 16L16 3l14 13h-4v13h-7v-9h-6v9H6V16z" fill="#14253b"/></svg></button><div id="prog" role="img"></div><button id="talk" aria-label="Säg igen"><svg viewBox="0 0 32 32" fill="none" stroke="#14253b" stroke-width="3" stroke-linecap="round"><path d="M3 12h6l8-7v22l-8-7H3z" fill="#14253b" stroke-linejoin="round"/><path d="M22 11q4 5 0 10M26 7q7 9 0 18"/></svg></button></div>
@@ -85,83 +104,181 @@ details{background:var(--deep);border-radius:20px;padding:12px 16px}summary{curs
 <button class="go" id="go"></button>
 </section></main>
 <script>{
-const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),mix=l=>l.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=l=>l[rnd(0,l.length-1)],mix=l=>l.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const W='noll ett två tre fyra fem sex sju åtta nio tio'.split(' '),cap=t=>t[0].toUpperCase()+t.slice(1);
 const egg=(n,c='',from=0,show)=>Array.from({length:n},(_,i)=>`<i class="${c}">${show?from+i+1:''}</i>`).join('');
 const box=h=>`<div class="eggs">${h}</div>`;
-// Varje spel: make = ny uppgift, ask = frågan, yes = hela meningen efter rätt svar, art = bilden.
+const STEPS=[3,5,7,10]; // fyra nivåer: tal upp till 3, 5, 7 och 10
+
+// Uppmuntran: korta ord om vad barnet gjorde. Lägg gärna till fler.
+const PRAISE={
+ any:['Bra!','Ja, precis!','Toppen!','Du kan!','Vad bra du tänkte!','Snyggt!','Härligt!','Det klarade du!'],
+ count:['Bra räknat!'],most:['Bra tittat!'],feed:['Tack!','Så gott!'],plus:['Bra räknat!'],minus:['Bra räknat!'],next:['Bra tänkt!'],pattern:['Bra tittat!'],where:['Bra lyssnat!'],
+ again:['Du försökte igen. Bra!','Du gav inte upp!','Där satt den!','Du tittade noga!'],
+ end:['Du jobbade hela vägen!','Vad du kämpade!','Fem klara! Heja dig!','Nu är jag stolt!']
+};
+const THING=['ägg','äpple','stjärna'],PIC=['<i></i>','<i class="apple"></i>','<i class="star"></i>'];
+const POS=['på bordet','under bordet','bredvid bordet','i lådan','bakom lådan'];
+const place=v=>{
+  const e=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="13" ry="16" fill="#c62836"/>`,t='<path d="M22 46h66v10H22zM28 56h8v38h-8zM74 56h8v38h-8z" fill="#7a4d2b"/>',l='<path d="M26 54h58v40H26z" fill="#7a4d2b"/><path d="M26 66h58" stroke="#5f3a1f" stroke-width="4"/>';
+  return `<svg viewBox="0 0 ${v===2?120:110} 100" aria-hidden="true">${[e(55,30)+t,t+e(55,78),t+e(105,78),'<path d="M26 54l8-12h42l8 12z" fill="#3c2412"/>'+e(55,46)+l,e(84,48)+l][v]}</svg>`;
+};
+// make(m, nivå) = ny uppgift, ask = frågan, yes = hela meningen, art = bilden, all = möjliga svar, face = svarsknapp
 const G={
  count:{t:'Räkna',pic:egg(3),make:m=>({v:rnd(1,m)}),ask:()=>'Hur många ägg?',yes:q=>`${cap(W[q.v])} ägg!`,art:(q,h)=>box(egg(q.v,'',0,h))},
  most:{t:'Flest',pic:egg(1)+'<b>&nbsp;</b>'+egg(3,'b'),make:m=>{let a,b;do{a=rnd(1,m);b=rnd(1,m)}while(Math.abs(a-b)<(m>5?2:1));return{a,b,v:Math.max(a,b)}},ask:()=>'Var är det flest?',yes:q=>`${cap(W[q.v])} är flest!`},
- feed:{t:'Mata',pic:'<i class="apple" style="width:40px;height:40px"></i>',make:m=>({v:rnd(1,m),have:0}),ask:q=>`Ge mig ${W[q.v]}!`,yes:q=>`Mums! ${cap(W[q.v])} äpplen!`.replace('Ett äpplen','Ett äpple')},
+ feed:{t:'Mata',pic:PIC[1],make:m=>({v:rnd(1,m)}),ask:q=>`Ge mig ${W[q.v]}!`,yes:q=>`${cap(W[q.v])} ${q.v===1?'äpple':'äpplen'}!`},
+ next:{t:'Nästa tal',pic:'1 2 3 ?',make:m=>({v:rnd(4,Math.max(5,m))}),ask:()=>'Vad kommer sen?',yes:q=>cap([3,2,1,0].map(d=>W[q.v-d]).join(', '))+'!',art:(q,h,ok)=>[3,2,1].map(d=>`<div class="car">${q.v-d}</div>`).join('')+`<div class="car q">${ok?q.v:'?'}</div>`},
  plus:{t:'Plus',pic:egg(2)+'+'+egg(1,'b'),make:m=>{const v=rnd(2,m),a=rnd(1,v-1);return{a,b:v-a,v}},ask:q=>`${cap(W[q.a])} plus ${W[q.b]}?`,yes:q=>`${cap(W[q.a])} plus ${W[q.b]} är ${W[q.v]}!`,art:(q,h)=>box(egg(q.a,'',0,h))+'<b class="op">+</b>'+box(egg(q.b,'b',q.a,h))},
- minus:{t:'Minus',pic:egg(2)+'−'+egg(1,'gone'),make:m=>{const a=rnd(2,m),b=rnd(1,a-1);return{a,b,v:a-b}},ask:q=>`${cap(W[q.a])} minus ${W[q.b]}?`,yes:q=>`${cap(W[q.a])} minus ${W[q.b]} är ${W[q.v]}!`,art:(q,h)=>box(egg(q.v,'',0,h)+egg(q.b,'gone'))},
- next:{t:'Nästa tal',pic:'1 2 3 ?',make:m=>({v:rnd(4,m)}),ask:()=>'Vad kommer sen?',yes:q=>cap([3,2,1,0].map(d=>W[q.v-d]).join(', '))+'!',art:(q,h,ok)=>[3,2,1].map(d=>`<div class="car">${q.v-d}</div>`).join('')+`<div class="car q">${ok?q.v:'?'}</div>`}
+ minus:{t:'Minus',pic:egg(2)+egg(1,'gone'),make:m=>{const a=rnd(2,m),b=rnd(1,a-1);return{a,b,v:a-b}},ask:q=>`${cap(W[q.a])} minus ${W[q.b]}?`,yes:q=>`${cap(W[q.a])} minus ${W[q.b]} är ${W[q.v]}!`,art:(q,h)=>box(egg(q.v,'',0,h)+egg(q.b,'gone'))},
+ pattern:{t:'Mönster',pic:PIC[0]+PIC[1]+PIC[0]+'?',make:(m,l)=>{const[a,b,c]=mix([0,1,2]),r=one([[[a,b]],[[a,b]],[[a,b],[a,a,b],[a,b,b]],[[a,a,b],[a,b,b],[a,b,c]]][l]),n=r.length===2?rnd(4,5):rnd(5,6),q=Array.from({length:n+1},(_,i)=>r[i%r.length]);return{v:q.pop(),row:q}},ask:()=>'Vad kommer sen?',yes:q=>cap([...q.row.slice(-3),q.v].map(x=>THING[x]).join(', '))+'!',art:(q,h,ok)=>`<div class="shelf">${q.row.map(x=>PIC[x]).join('')}${ok?`<span class="new">${PIC[q.v]}</span>`:'<i class="gone">?</i>'}</div>`,all:()=>[0,1,2],face:v=>PIC[v],name:v=>THING[v]},
+ where:{t:'Var?',pic:place(0),make:(m,l)=>({v:rnd(0,l<2?2:4)}),ask:q=>`Ägget är ${POS[q.v]}. Var?`,yes:q=>`Ägget är ${POS[q.v]}!`,art:(q,h,ok)=>ok?place(q.v):'',all:l=>l<2?[0,1,2]:[0,1,2,3,4],face:place,name:v=>'Ägget '+POS[v]}
 };
-const ARROW='<svg viewBox="0 0 32 32" fill="none" stroke="#14253b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16h21M17 6l10 10-10 10"/></svg>',CHECK=ARROW.replace(/d=".*?"/,'d="M5 17l8 8L27 8"');
-let s={g:'',m:5,n:0,q:null,pick:[],no:[],ok:false,hint:false,end:false,msg:''};
+const KEYS=Object.keys(G);
 
-const canTalk='speechSynthesis'in window;
-const sv=()=>canTalk&&speechSynthesis.getVoices().find(v=>/^sv/i.test(v.lang));
+// 24 dinosaurieungar: sex färger gånger fyra kännetecken.
+const COL=[['Röd','#d8434f'],['Blå','#4c8fd6'],['Grön','#5fae57'],['Gul','#efc02f'],['Lila','#9a6cc9'],['Orange','#ee8434']],TRAIT=['taggar','prickar','hatt','halsduk'];
+const kidName=i=>`${COL[i%6][0]} med ${TRAIT[i/6|0]}`;
+const kid=i=>{const c=COL[i%6][1],t=i/6|0;return `<svg viewBox="0 0 100 100" aria-hidden="true">${t===0?'<path d="M58 22l18-2-8 14 18 2-12 13 17 5-15 9 14 9-20 4z" fill="#14253b"/>':''}<path d="M18 34C18 14 34 8 46 10C62 12 66 26 64 40C64 56 76 70 94 80C80 90 60 92 50 92L30 92C22 92 22 84 30 82C36 78 36 70 34 60C22 60 16 50 18 34Z" fill="${c}"/>${t===1?'<g fill="#fff6e6"><circle cx="54" cy="52" r="5"/><circle cx="48" cy="68" r="5"/><circle cx="64" cy="72" r="6"/><circle cx="54" cy="83" r="4"/></g>':''}<circle cx="36" cy="28" r="8" fill="#fff"/><circle cx="34" cy="29" r="4" fill="#14253b"/><path d="M22 44q8 7 16 1" fill="none" stroke="#14253b" stroke-width="3" stroke-linecap="round"/>${t===2?'<path d="M22 14L58 12 57 6 50 7 48-6 30-5 31 9 22 9z" fill="#14253b" transform="translate(2 7)"/>':t===3?'<path d="M31 53L66 50 67 60 48 62 50 78 40 78 40 62 32 62z" fill="#14253b"/>':''}</svg>`};
+
+const ARROW='<svg viewBox="0 0 32 32" fill="none" stroke="#14253b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16h21M17 6l10 10-10 10"/></svg>',CHECK=ARROW.replace(/d=".*?"/,'d="M5 17l8 8L27 8"');
+let s={v2:1,g:'',n:0,q:null,pick:[],no:[],ok:false,hint:false,end:false,msg:'',first:0,kid:-1,last:''};
+
+/* ---- Framsteg som sparas ----
+   era: byts vid nollställning. g: per spel l=nivå, r=rundor, up=starka rundor i rad, h=senaste rundorna, miss=uppgifter att öva igen.
+   kids: antal av varje unge. set: inställningar, senast ändrade vinner. */
+const blank=(l=1)=>({era:0,g:Object.fromEntries(KEYS.map(k=>[k,{l,r:0,up:0,h:[],miss:[]}])),kids:{},set:{t:0,lv:'auto',snd:true,own:[]}});
+function tidy(d){
+  const b=blank();if(!d||typeof d!=='object')return b;const int=(x,a,z,f)=>Number.isInteger(x)&&x>=a&&x<=z?x:f;
+  b.era=+d.era||0;
+  for(const k of KEYS){const x=d.g?.[k];if(x)b.g[k]={l:int(x.l,0,3,1),r:int(x.r,0,1e6,0),up:int(x.up,0,9,0),h:(Array.isArray(x.h)?x.h:[]).filter(n=>int(n,0,5,-1)>=0).slice(-10),miss:(Array.isArray(x.miss)?x.miss:[]).filter(q=>q&&int(q.v,0,10,-1)>=0).slice(-5)}}
+  for(let i=0;i<24;i++){const n=int(d.kids?.[i],1,1e6,0);if(n)b.kids[i]=n}
+  const o=d.set||{};b.set={t:+o.t||0,lv:['auto','0','1','2','3'].includes(o.lv)?o.lv:'auto',snd:o.snd!==false,own:(Array.isArray(o.own)?o.own:[]).filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,12)};
+  return b;
+}
+function merge(a,b){
+  if(a.era!==b.era)return a.era>b.era?a:b;
+  const o=blank();o.era=a.era;
+  for(const k of KEYS)o.g[k]=b.g[k].r>a.g[k].r?b.g[k]:a.g[k];
+  for(const i of new Set([...Object.keys(a.kids),...Object.keys(b.kids)]))o.kids[i]=Math.max(a.kids[i]||0,b.kids[i]||0);
+  o.set=b.set.t>a.set.t?b.set:a.set;return o;
+}
+let P=blank(),doc=null,busy=false,again=false;
+try{const x=localStorage.getItem('dinospel2');P=x?tidy(JSON.parse(x)):blank(localStorage.getItem('dinospel')==='10'?3:1)}catch{}
+function keep(){try{localStorage.setItem('dinospel2',JSON.stringify(P))}catch{}sync()}
+async function sync(write=true){
+  if(!doc)return;if(busy){again=true;return}busy=true;
+  try{
+    const snap=await doc.get();
+    if(!snap.metadata?.fromCache){ // skriv aldrig över något vi inte säkert har läst
+      const old=snap.exists?tidy(snap.data()):null;if(old)P=merge(P,old);
+      try{localStorage.setItem('dinospel2',JSON.stringify(P))}catch{}
+      if(write||!old||JSON.stringify(old)!==JSON.stringify(P))await doc.set(JSON.parse(JSON.stringify(P)));
+      $('saved').textContent='Framstegen sparas på ditt Claude-konto och följer med till andra enheter där du är inloggad.';
+    }
+  }catch{$('saved').textContent='Kunde inte spara på kontot just nu. Framstegen finns kvar på den här enheten.'}
+  busy=false;if(again){again=false;return sync()}
+  if(!s.g)draw();
+}
+async function connect(){
+  try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=await user?.id();
+    if(db&&id){doc=db.doc(`data/users/${id}/progress`);await sync(false)}}catch{}
+}
+
+/* ---- Uppläsning ---- */
+const canTalk='speechSynthesis'in window,sv=()=>canTalk&&speechSynthesis.getVoices().find(v=>/^sv/i.test(v.lang));
 function talk(t){
   if(!canTalk)return;const v=sv();
   if(!v&&speechSynthesis.getVoices().length)return; // hellre tyst än fel uttal
   const u=new SpeechSynthesisUtterance(t);u.lang='sv-SE';u.rate=.8;if(v)u.voice=v;
   speechSynthesis.cancel();speechSynthesis.speak(u);
 }
+const auto=t=>{if(P.set.snd)talk(t)};
 function voice(){$('voice').textContent=sv()?'':'Den här enheten verkar sakna en svensk röst. Läs då meningarna högt själv, eller lägg till svenska under enhetens inställningar för uppläsning.'}
-function say(t){s.msg=t;talk(t)}
-function fresh(){
-  const old=JSON.stringify(s.q);let q,k=0;do q=G[s.g].make(s.m);while((JSON.stringify(q)===old||s.q&&s.g!=='next'&&q.v===s.q.v)&&++k<20);
-  s.q=q;s.no=[];s.ok=s.hint=false;
-  const near=mix(Array.from({length:s.m},(_,i)=>i+1).filter(x=>x!==q.v&&Math.abs(x-q.v)<4)).slice(0,2);
-  s.pick=[q.v,...near].sort((a,b)=>a-b);
-  say(G[s.g].ask(q));
+function say(t){s.msg=t;auto(t)}
+function cheer(kind){
+  const own=P.set.own,l=(own.length&&Math.random()<.4?own:kind==='good'?[...PRAISE.any,...PRAISE[s.g],...PRAISE[s.g]]:PRAISE[kind]),f=l.filter(x=>x!==s.last);
+  s.last=one(f.length?f:l);return /[.!?]$/.test(s.last)?s.last:s.last+'!';
 }
-function open(g){s.g=g;s.n=0;s.end=false;s.q=null;fresh();draw()}
-function good(){s.ok=true;s.n++;say(G[s.g].yes(s.q));hop()}
+
+/* ---- Spelet ---- */
+const step=()=>P.set.lv==='auto'?P.g[s.g].l:+P.set.lv;
+function fresh(){
+  const l=step(),m=STEPS[l],g=G[s.g],old=s.q,miss=P.g[s.g].miss.filter(q=>Math.max(q.v,q.a||0)<=(s.g==='next'?Math.max(5,m):m)&&JSON.stringify(q)!==JSON.stringify(old));let q,k=0;
+  if(old&&miss.length&&Math.random()<.35)q={...one(miss)};
+  else do q=g.make(m,l);while(old&&q.v===old.v&&++k<20);
+  s.q=q;s.have=0;s.no=[];s.ok=s.hint=false;
+  const top=s.g==='next'?Math.max(5,m):m,all=g.all?[...new Set([q.v,...g.all(l)])]:Array.from({length:top},(_,i)=>i+1).filter(x=>Math.abs(x-q.v)<4);
+  s.pick=[q.v,...mix(all.filter(x=>x!==q.v)).slice(0,2)];s.pick=g.all?mix(s.pick):s.pick.sort((a,b)=>a-b);
+  say(g.ask(q));
+}
+function open(g){s.g=g;s.n=s.first=0;s.end=false;s.q=null;fresh();draw();scrollTo(0,0)}
+function good(){
+  const p=P.g[s.g],id=JSON.stringify(s.q),clean=!s.hint;s.ok=true;s.n++;
+  p.miss=p.miss.filter(q=>JSON.stringify(q)!==id);if(clean)s.first++;else p.miss=[...p.miss,s.q].slice(-5);
+  say(cheer(clean?'good':'again')+' '+G[s.g].yes(s.q));hop();
+}
+function finish(){
+  const p=P.g[s.g];s.end=true;p.r++;p.h=[...p.h,s.first].slice(-10);
+  if(P.set.lv==='auto'){ // två starka rundor i rad: upp. En svår runda: ner.
+    p.up=s.first>=4?p.up+1:0;
+    if(p.up>=2){p.up=0;p.l=Math.min(3,p.l+1)}else if(s.first<=1)p.l=Math.max(0,p.l-1);
+  }
+  const left=Array.from({length:24},(_,i)=>i).filter(i=>!P.kids[i]);s.kid=left.length?one(left):rnd(0,23);P.kids[s.kid]=(P.kids[s.kid]||0)+1;
+  say(`${cheer('end')} Titta! ${kidName(s.kid)}!`);hop();keep();
+}
 function hop(){const d=$('dino');d.classList.remove('hop');d.getBoundingClientRect();d.classList.add('hop')}
-function answer(v){
-  if(s.ok||s.no.includes(v))return;
-  if(v===s.q.v)good();else{s.no.push(v);s.hint=true;say('Titta igen. '+G[s.g].ask(s.q))}
-  draw();
+function wrong(){s.hint=true;say('Titta igen. '+G[s.g].ask(s.q))}
+function answer(v){if(s.ok||s.no.includes(v))return;if(v===s.q.v)good();else{s.no.push(v);wrong()}draw()}
+function drawHome(){
+  const n=Object.keys(P.kids).length;$('found').textContent=`${n} av 24`;
+  $('kids').innerHTML=Array.from({length:24},(_,i)=>P.kids[i]?`<button data-i="${i}" aria-label="${kidName(i)}">${kid(i)}${P.kids[i]>1?`<small>${P.kids[i]}</small>`:''}</button>`:'<div><i></i></div>').join('');
+  $('stats').innerHTML=KEYS.map(k=>{const p=P.g[k];return `<div class="st"><b>${G[k].t}</b><span>${['pattern','where'].includes(k)?'Nivå '+(p.l+1):'Tal till '+STEPS[p.l]}</span><span class="bars" role="img" aria-label="Rätt på första försöket: ${p.h.join(', ')||'inga rundor än'}">${p.h.map(x=>`<u style="height:${4+x*5}px"></u>`).join('')||'Inte spelat än'}</span></div>`}).join('');
+  $('level').value=P.set.lv;$('snd').checked=P.set.snd;
+  $('own').replaceChildren(...P.set.own.map((t,i)=>{const b=document.createElement('button');b.textContent=t+'  ×';b.dataset.i=i;b.setAttribute('aria-label','Ta bort '+t);return b}));
 }
 function draw(){
   const home=!s.g,q=s.q;$('home').hidden=!home;$('play').hidden=home;
   $(home?'d1':'d2').append($('dino'));
-  $('lv5').setAttribute('aria-pressed',s.m===5);$('lv10').setAttribute('aria-pressed',s.m===10);
-  try{localStorage.setItem('dinospel',s.m)}catch{}
-  if(home)return;
+  if(home)return drawHome();
   $('say').textContent=s.msg;
   $('prog').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<s.n?'on':''}"></i>`).join('');$('prog').setAttribute('aria-label',`${s.n} av 5`);
-  const B=$('board'),P=$('pick'),feed=s.g==='feed',most=s.g==='most',show=s.hint||s.ok;
-  B.className=most&&!s.end?'two':'';P.hidden=feed||most||s.ok||s.end;
-  if(s.end)B.innerHTML=box(egg(5,'b',0,1));
+  const B=$('board'),K=$('pick'),g=G[s.g],feed=s.g==='feed',most=s.g==='most',show=s.hint||s.ok;
+  B.className=most&&!s.end?'two':s.g==='where'?'pos':'';K.hidden=feed||most||s.ok||s.end;K.className=g.all?'pics':'';
+  B.hidden=s.g==='where'&&!s.ok&&!s.end;
+  if(s.end)B.innerHTML=`<div class="born">${kid(s.kid)}</div>`;
   else if(most)B.innerHTML=[q.a,q.b].map((v,i)=>`<button class="nest ${s.ok&&v===q.v?'yes':''}" data-v="${v}" aria-label="${v} ägg">${box(egg(v,i?'b':'',0,show))}</button>`).join('');
   else if(feed){
-    const total=s.m===5?6:10,slots=s.hint?Math.max(0,q.v-q.have):0;
-    B.innerHTML=`<div class="plate">${Array.from({length:q.have},(_,i)=>`<button class="apple" data-a="-1" aria-label="Ta bort">${i+1}</button>`).join('')}${'<i class="apple slot"></i>'.repeat(slots)}</div>`+(s.ok?'':`<div class="shelf">${'<button class="apple" data-a="1" aria-label="Ge ett äpple"></button>'.repeat(total-q.have)}</div>`);
-  }else B.innerHTML=G[s.g].art(q,show,s.ok);
-  P.innerHTML=s.pick.map(v=>`<button data-v="${v}" class="${s.no.includes(v)?'no':''}">${v}${s.hint?`<small>${'<u></u>'.repeat(v)}</small>`:''}</button>`).join('');
+    const total=Math.max(6,STEPS[step()],q.v),slots=s.hint?Math.max(0,q.v-s.have):0;
+    B.innerHTML=`<div class="plate">${Array.from({length:s.have},(_,i)=>`<button class="apple" data-a="-1" aria-label="Ta bort">${i+1}</button>`).join('')}${'<i class="apple slot"></i>'.repeat(slots)}</div>`+(s.ok?'':`<div class="shelf">${'<button class="apple" data-a="1" aria-label="Ge ett äpple"></button>'.repeat(total-s.have)}</div>`);
+  }else B.innerHTML=g.art(q,show,s.ok);
+  K.innerHTML=s.pick.map(v=>`<button data-v="${v}" class="${s.no.includes(v)?'no':''}" ${g.name?`aria-label="${g.name(v)}"`:''}>${g.face?g.face(v):v}${s.hint&&!g.all?`<small>${'<u></u>'.repeat(v)}</small>`:''}</button>`).join('');
   $('go').hidden=!(s.ok||s.end||feed);$('go').innerHTML=s.ok||s.end?ARROW:CHECK;$('go').setAttribute('aria-label',s.ok||s.end?'Nästa':'Klar');
 }
-$('menu').innerHTML=Object.entries(G).map(([k,g])=>`<button data-g="${k}"><span>${g.pic}</span>${g.t}</button>`).join('');
-$('menu').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.g)};
-$('lv5').onclick=()=>{s.m=5;draw()};$('lv10').onclick=()=>{s.m=10;draw()};
+const tap=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b)};
+$('menu').innerHTML=KEYS.map(k=>`<button data-g="${k}"><span>${G[k].pic}</span>${G[k].t}</button>`).join('');
+tap('menu',b=>open(b.dataset.g));
+tap('kids',b=>talk(kidName(+b.dataset.i)+'!'));
+tap('pick',b=>answer(+b.dataset.v));
+tap('board',b=>{if(s.ok||s.end)return;if(b.dataset.v)return answer(+b.dataset.v);s.have+=+b.dataset.a;auto(W[s.have]);draw()});
 $('back').onclick=()=>{s.g='';if(canTalk)speechSynthesis.cancel();draw()};
 $('talk').onclick=()=>talk(s.msg);
-$('pick').onclick=e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.v)};
-$('board').onclick=e=>{const b=e.target.closest('button');if(!b||s.ok||s.end)return;
-  if(b.dataset.v)return answer(+b.dataset.v);
-  s.q.have+=+b.dataset.a;talk(W[s.q.have]);draw()};
 $('go').onclick=()=>{
   if(s.end){s.g='';s.end=false}
-  else if(s.ok){if(s.n>=5){s.end=true;say('Bra jobbat!');hop()}else fresh()}
-  else if(s.q.have===s.q.v)good();
-  else{s.hint=true;say('Titta igen. '+G.feed.ask(s.q))}
+  else if(s.ok){s.n>=5?finish():fresh()}
+  else s.have===s.q.v?good():wrong();
   draw();
 };
-if(canTalk){speechSynthesis.onvoiceschanged=voice}voice();
-const start=d=>{if(d?.m)s=d;else try{if(localStorage.getItem('dinospel')==='10')s.m=10}catch{}draw()};
-const hot=window.claude?.hot;hot?.snapshot?.(()=>s);hot?.ready?hot.ready(start):start(hot?.data);
+const set=o=>{P.set={...P.set,...o,t:Date.now()};keep();draw()};
+$('level').onchange=e=>set({lv:e.target.value});
+$('snd').onchange=e=>set({snd:e.target.checked});
+$('addform').onsubmit=e=>{e.preventDefault();const t=$('word').value.trim();if(!t)return;$('word').value='';if(P.set.own.length<12&&!P.set.own.includes(t))set({own:[...P.set.own,t]})};
+tap('own',b=>set({own:P.set.own.filter((_,i)=>i!==+b.dataset.i)}));
+let sure=0;$('reset').onclick=()=>{
+  if(!sure){sure=setTimeout(()=>{sure=0;$('reset').textContent='Börja om från början'},5000);$('reset').textContent='Säker? Tryck igen för att ta bort alla framsteg';return}
+  clearTimeout(sure);sure=0;$('reset').textContent='Börja om från början';P={...blank(),era:Date.now(),set:P.set};keep();draw();
+};
+if(canTalk)speechSynthesis.onvoiceschanged=voice;voice();
+const start=d=>{if(d?.v2){const{draft,...r}=d;s=r;$('word').value=draft||''}draw();connect()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...s,draft:$('word').value}));hot?.ready?hot.ready(start):start(hot?.data);
 }</script></body></html>
