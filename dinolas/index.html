@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<title>Dinons läsespel</title>
+<meta name="claude:search" content="Swedish learn-to-read games for children who know their letters. A dinosaur guides six short games: first sounds, rhymes, sounding out words, building words, finding words and tiny picture books. An adult can record the letter sounds. Read words are collected as picture cards. Navy, brown and red, large rounded tiles.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--navy:#1f3b5e;--deep:#142944;--brown:#7a4d2b;--red:#c62836;--cream:#fff6e6;--ink:#14253b;--peach:#ffd9b0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--cream);font:500 18px/1.4 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;background:var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14'%3E%3Cpath d='M1 1l7 7 7-7M1 8l7 7 7-7' fill='none' stroke='%23fff' stroke-opacity='.045' stroke-width='3'/%3E%3C/svg%3E")}
+main{max-width:760px;margin:auto;padding:14px 16px 28px}main>section{display:grid;gap:16px}
+h1{margin:0;font-size:clamp(32px,8vw,48px);line-height:1.05}h2{margin:0 0 10px;font-size:26px;line-height:1.1;display:flex;justify-content:space-between}h2 span{color:var(--peach);font-size:20px}h3{margin:22px 0 4px;font-size:20px}p{margin:0}
+em{font-style:normal;line-height:1.1}
+#dino{width:100%;overflow:visible;transform-origin:50% 100%}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 40%;align-items:center;gap:12px}
+#ask{grid-template-columns:34% minmax(0,1fr)}#ask #dino{max-height:150px}
+#say{background:var(--cream);color:var(--ink);border-radius:22px;padding:14px 16px;font-size:clamp(21px,5.6vw,30px);font-weight:600;line-height:1.2;min-height:88px;display:flex;align-items:center}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--cream);border:0;border-radius:20px;min-height:56px;padding:8px 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 0 #c9b998}
+button:active{transform:translateY(4px);box-shadow:none}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--peach);outline-offset:3px}
+#menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#menu button{display:grid;gap:4px;grid-template-rows:76px auto;font-size:21px}#menu span{display:flex;gap:8px;align-items:center;justify-content:center;font-size:36px;font-weight:700;color:var(--red);white-space:nowrap}
+.bar{display:flex;justify-content:space-between;align-items:center}.bar button{width:60px;height:56px;padding:12px}.bar svg{width:100%;height:100%}
+#prog{display:flex;gap:7px}#prog i{width:22px;height:27px;border-radius:50%/60% 60% 40% 40%;background:#36587f}#prog i.on{background:var(--peach)}
+#board{background:var(--cream);color:var(--ink);border-radius:26px;padding:20px 12px;min-height:190px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}#board>em{font-size:92px}
+.word{display:flex;gap:12px;transition:gap .5s;justify-content:center;width:100%}.word.tight{gap:2px}
+.tile{width:74px;height:86px;min-height:0;padding:0;font-size:52px;font-weight:700;line-height:1;border-radius:18px;background:#fff;color:var(--navy);border:4px solid #d9c7a3;box-shadow:none;display:flex;align-items:center;justify-content:center;flex:0 1 74px}
+.tile.now{border-color:var(--red);animation:nudge 1.2s infinite}.tile.done{background:var(--navy);color:#fff;border-color:var(--navy)}.tile.slot{border-style:dashed;border-color:#7d8894;background:none;color:#8b95a0}
+@keyframes nudge{50%{box-shadow:0 0 0 7px #c6283655}}
+#pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#pick em{font-size:64px}#pick button{min-height:108px;padding:6px}
+#pick.text{grid-template-columns:1fr}#pick.text button{min-height:76px;font-size:44px;font-weight:700;letter-spacing:.06em;color:var(--navy)}
+#pick.bag{display:flex;flex-wrap:wrap;justify-content:center}#pick.bag .tile{min-height:86px;background:var(--cream)}
+[data-no]{opacity:.3}
+#go{background:#8fd18a;box-shadow:0 5px 0 #4f8d4b;min-height:84px;width:100%}#go svg{width:58px;height:58px;display:block;margin:auto}
+.cards,#words{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;width:100%}.cards{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
+.cards div,#words button{display:grid;justify-items:center;gap:2px;font-size:20px;font-weight:700;letter-spacing:.03em;padding:8px 2px;border-radius:16px}.cards em,#words em{font-size:42px}#words p{grid-column:1/-1;color:var(--peach)}.cards div{background:#fff}
+#board.shelf{background:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#board.shelf button{display:grid;justify-items:center;align-content:center;gap:10px;min-height:190px;font-size:28px;font-weight:700;color:#fff;background:var(--red);box-shadow:inset 10px 0 0 #96202b,0 5px 0 #6f1620;border-radius:8px 18px 18px 8px}#board.shelf button:nth-child(2){background:#3f7fc4;box-shadow:inset 10px 0 0 #2d619b,0 5px 0 #214a78}#board.shelf button:nth-child(3){background:var(--brown);box-shadow:inset 10px 0 0 #5f3a1f,0 5px 0 #432812}#board.shelf em{font-size:60px}
+#board .scene{min-height:104px;width:100%;text-align:center;font-size:clamp(56px,17vw,88px)}#board .big{font-size:130px}
+.line{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center}.line button{background:none;box-shadow:none;border-bottom:4px solid #d9c7a3;border-radius:0;font-size:clamp(34px,9.5vw,46px);font-weight:700;letter-spacing:.05em;padding:2px 6px;color:var(--navy);line-height:1.1}
+#nudge{background:#2c4c74;color:var(--cream);box-shadow:none;text-align:left}
+details{background:var(--deep);border-radius:20px;padding:12px 16px}summary{cursor:pointer;min-height:32px;font-weight:600}li{margin:6px 0}ul{padding-left:20px;margin:8px 0}
+.st{display:grid;grid-template-columns:1.3fr .7fr 1.3fr;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid #35567c}.bars{display:flex;gap:4px;align-items:end;min-height:29px;font-size:15px}.bars u{width:9px;background:var(--peach);border-radius:3px}
+#sounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin:12px 0}#sounds button{padding:0;font-size:24px;background:#2c4c74;color:var(--cream);box-shadow:none;border-radius:14px}#sounds .has{background:#8fd18a;color:var(--ink)}#sounds .rec{background:var(--red);color:#fff}#mic{min-height:50px;color:var(--peach)}
+#addform{display:flex;gap:8px;margin-top:8px}#addform button{flex:none}input,select{font:inherit;color:var(--ink);background:var(--cream);border:0;border-radius:14px;min-height:52px;padding:8px 14px;width:100%}
+#own{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#own button,#reset{min-height:44px;background:#2c4c74;color:var(--cream);box-shadow:none;border-radius:14px;overflow-wrap:anywhere}#reset{margin-top:14px}
+.ck{display:flex;align-items:center;gap:12px;min-height:48px}.ck input{width:26px;min-height:26px;accent-color:var(--peach)}
+@keyframes hop{30%{transform:translateY(-20px) rotate(-4deg)}60%{transform:none}80%{transform:translateY(-8px)}}.hop{animation:hop .8s}
+@media(min-width:600px){#menu{grid-template-columns:repeat(3,minmax(0,1fr))}#pick.text{grid-template-columns:repeat(3,minmax(0,1fr))}#pick.text button{font-size:34px}}
+@media(max-width:480px){.word{gap:8px}.tile{font-size:42px;height:76px}#pick em{font-size:54px}}
+@media(prefers-reduced-motion:reduce){.hop,.tile.now{animation:none}.word{transition:none}}
+</style></head><body><main>
+<section id="home">
+<div class="top"><h1>Dinons läsespel</h1><div id="d1"><svg id="dino" viewBox="30 0 380 350" role="img" aria-label="En brun dinosaurie med röda taggar">
+<ellipse cx="235" cy="334" rx="170" ry="12" fill="#142944"/>
+<path d="M233 128l44 14-41 16 46 8-34 22 48 0-27 26 48-6-20 30 46-12-14 34 44-18-8 36 42-22-3 34" fill="#c62836"/>
+<path d="M214 42l44-8-22 36zM226 84l44 0-32 30z" fill="#fff6e6"/>
+<path d="M150 262C112 240 92 250 74 238C58 230 50 252 62 276C76 300 118 316 160 306Z" fill="#5f3a1f"/>
+<path id="body" d="M56 92C56 42 108 24 160 28C214 33 236 74 233 120C231 150 242 178 262 205C290 245 330 292 396 318C346 334 290 335 250 334L118 334C94 334 92 312 114 306C136 300 142 290 138 268C128 246 126 224 132 200C104 206 72 194 62 166C54 146 56 116 56 92Z" fill="#7a4d2b"/>
+<path d="M138 214C126 262 166 322 236 334L250 334C200 306 176 262 178 206Z" fill="#9a6840"/>
+<rect x="116" y="42" width="92" height="52" rx="26" transform="rotate(24 162 68)" fill="#fff6e6"/>
+<g fill="#14253b"><circle cx="141" cy="58" r="9"/><circle cx="183" cy="77" r="9"/></g>
+<g fill="#fff"><circle cx="138" cy="55" r="3"/><circle cx="180" cy="74" r="3"/></g>
+<circle cx="74" cy="104" r="4" fill="#3c2412"/>
+<path d="M70 142C92 166 130 166 156 144" fill="none" stroke="#3c2412" stroke-width="7" stroke-linecap="round"/>
+<path d="M88 156l16 5-10 14zM116 161l16-3-6 15z" fill="#fff6e6"/>
+<path d="M206 206C184 196 164 210 146 208C128 204 124 226 140 234C166 248 200 244 212 226Z" fill="#c62836"/>
+</svg></div></div>
+<button id="nudge">För vuxna: spela in bokstavsljuden först. Det tar några minuter och gör spelet mycket bättre.</button>
+<div id="menu"></div>
+<section><h2>Ord jag kan läsa <span id="found"></span></h2><div id="words"></div></section>
+<details id="adult"><summary>För vuxna</summary>
+<h3 id="rec">Spela in bokstavsljuden</h3>
+<p>Datorröster säger ”ess”, men för att läsa behöver barnet höra ”sss”. Tryck på en bokstav och säg ljudet inom två sekunder.</p>
+<ul><li>Håll ut: sss, mmm, lll, rrr, nnn, fff, vvv.</li><li>Säg kort, utan ”e” efteråt: t, k, p, b, d, g, h.</li><li>Vokaler: håll ut dem, aaa, ooo, iii.</li></ul>
+<div id="sounds"></div><p id="nsnd"></p><p id="mic" aria-live="polite">Gröna bokstäver är klara. Tills ett ljud är inspelat säger barnet det själv.</p>
+<h3>Så går det</h3><p>Varje stapel är en runda. Högre stapel betyder fler rätt på första försöket.</p><div id="stats"></div>
+<h3>Egna peppord</h3><p>Skriv det ni brukar säga hemma. Orden blandas in när svaret är rätt.</p>
+<form id="addform"><input id="word" maxlength="40" autocomplete="off" aria-label="Eget peppord" placeholder="Till exempel: Heja dig!"><button>Lägg till</button></form><div id="own"></div>
+<h3>Inställningar</h3>
+<label for="level">Svårighet</label><select id="level"><option value="auto">Anpassas efter barnet</option><option value="0">1: korta ord, som sol</option><option value="1">2: fler ljud, som båt</option><option value="2">3: längre ord, som fisk</option><option value="3">4: långa ord, som banan</option></select>
+<label class="ck"><input type="checkbox" id="low"> Små bokstäver</label>
+<label class="ck"><input type="checkbox" id="snd"> Läs upp automatiskt</label>
+<p id="voice"></p>
+<h3>Tips</h3><ul>
+<li>En bra ordning: Första ljudet och Rim, sedan Läs ordet och Bygg ordet, sist Hitta ordet och Böcker.</li>
+<li>Dra ihop ljuden tillsammans: ”sss-ooo-lll … sol!”</li>
+<li>Fem till tio minuter räcker. Sluta medan det är roligt.</li>
+<li>Fortsätt läsa högt för barnet. Det ger ord och lust att läsa.</li>
+<li>Går det trögt är det okej. Gå tillbaka till Rim och Första ljudet.</li></ul>
+<p id="saved">Framstegen sparas på den här enheten.</p><button id="reset">Börja om från början</button></details>
+</section>
+<section id="play" hidden>
+<div class="bar"><button id="back" aria-label="Hem"><svg viewBox="0 0 32 32"><path d="M2 16L16 3l14 13h-4v13h-7v-9h-6v9H6V16z" fill="#14253b"/></svg></button><div id="prog" role="img"></div><button id="talk" aria-label="Säg igen"><svg viewBox="0 0 32 32" fill="none" stroke="#14253b" stroke-width="3" stroke-linecap="round"><path d="M3 12h6l8-7v22l-8-7H3z" fill="#14253b" stroke-linejoin="round"/><path d="M22 11q4 5 0 10M26 7q7 9 0 18"/></svg></button></div>
+<div class="top" id="ask"><div id="d2"></div><p id="say" aria-live="polite"></p></div>
+<div id="board"></div><div id="pick"></div><button id="go"></button>
+</section></main>
+<script>{
+const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=l=>l[rnd(0,l.length-1)],mix=l=>l.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const low=w=>w.toLowerCase(),cap=w=>w[0].toUpperCase()+low(w.slice(1)),esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+// Ord på fyra nivåer. Bara ord som låter ungefär som de stavas (inget sj, tj eller stumt h).
+const LEVEL=[
+ {SOL:'☀️',MUS:'🐭',HUS:'🏠',BIL:'🚗',ROS:'🌹',KO:'🐄',BI:'🐝',VAL:'🐳',IS:'🧊',BOK:'📕'},
+ {RÄV:'🦊',FÅR:'🐑',BÅT:'⛵',TÅG:'🚂',LÖV:'🍃',OST:'🧀',ORM:'🐍',ÄGG:'🥚',HAJ:'🦈',APA:'🐒',ÖRA:'👂'},
+ {KATT:'🐱',BOLL:'⚽',BUSS:'🚌',FISK:'🐟',GRIS:'🐷',HUND:'🐶',HÄST:'🐴',SKO:'👟',HATT:'🎩',TRÄD:'🌳',STOL:'🪑'},
+ {BANAN:'🍌',TOMAT:'🍅',ROBOT:'🤖',RAKET:'🚀',KANIN:'🐰',TIGER:'🐯',GLASS:'🍦',ANKA:'🦆',MÅNE:'🌙',NÄSA:'👃'}];
+const PIC=Object.assign({PIL:'🏹',SÅG:'🪚',BJÖRN:'🐻',ÖRN:'🦅'},...LEVEL),WORDS=LEVEL.flatMap(o=>Object.keys(o));
+const RHYME=[['HUS','MUS'],['BIL','PIL'],['KO','SKO'],['KATT','HATT'],['SOL','STOL'],['TÅG','SÅG'],['IS','GRIS'],['BJÖRN','ÖRN']];
+const LETTERS=[...new Set(WORDS.join(''))].sort((a,b)=>a.localeCompare(b,'sv')),VOWEL='AEIOUYÅÄÖ';
+const BOOKS=[
+ {t:'KO',p:'🐄',pages:[['EN KO.','🐄'],['EN SKO.','👟'],['EN KO SER EN SKO.','🐄👀👟'],['EN KO I EN BIL!','🚗🐄']]},
+ {t:'MIO',p:'🐭',pages:[['MIO ÄR EN MUS.','🐭'],['MIO SER EN OST.','🐭👀🧀'],['MIO TAR EN BIT.','🐭🧀'],['MIO ÄR GLAD!','🐭❤️']]},
+ {t:'BÅT',p:'⛵',pages:[['EN RÄV HAR EN BÅT.','🦊⛵'],['RÄVEN SER EN FISK.','🦊👀🐟'],['HEJ, FISK!','🦊👋🐟'],['FISKEN ÄR I HANS HATT!','🎩🐟']]}];
+const PRAISE={
+ good:['Bra!','Ja, precis!','Toppen!','Du kan!','Snyggt!','Härligt!','Bra lyssnat!','Det klarade du!'],
+ read:['Bra läst!','Du läste!','Du kan läsa!','Så bra du ljudade!'],build:['Bra byggt!','Du skrev ett ord!'],find:['Bra läst!','Du hittade det!'],
+ again:['Du försökte igen. Bra!','Du gav inte upp!','Där satt den!','Du tittade noga!'],
+ end:['Du jobbade hela vägen!','Vad du kämpade!','Fem klara! Heja dig!','Nu är jag stolt!'],
+ book:['Du läste en hel bok!']};
+const pool=l=>Object.keys({...(LEVEL[l-1]||{}),...LEVEL[l]});
+const others=(l,ok)=>mix(pool(l).filter(ok)).slice(0,2);
+const names=q=>q.pick.map(low).join(', ');
+// ask ger [text i pratbubblan, text som läses upp]. Texten avslöjar aldrig ordet som ska läsas.
+const G={
+ first:{t:'Första ljudet',pic:'S <em>☀️</em>',make:(l,w)=>({w,pick:mix([w,...others(l,x=>x[0]!==w[0])])}),ask:q=>[`Vad börjar på ${q.w[0]}?`,`Vad börjar på ${q.w[0]}? ${cap(names(q))}.`],yes:q=>`${cap(q.w)} börjar på ${q.w[0]}!`,art:q=>tiles(q.w[0]),face:pic},
+ rhyme:{t:'Rim',pic:'<em>🏠🐭</em>',make:(l,w)=>{const p=RHYME[rnd(0,l?7:4)],f=rnd(0,1),a=p[f],b=p[1-f];return{w:a,v:b,pick:mix([b,...mix([...pool(0),...pool(1)].filter((x,i,A)=>A.indexOf(x)===i&&x.slice(-1)!==a.slice(-1))).slice(0,2)])}},ask:q=>[`Vad rimmar på ${low(q.w)}? ${cap(names(q))}?`],yes:q=>`${cap(q.w)}, ${low(q.v)}!`,art:(q,ok)=>pic(q.w)+(ok?pic(q.v):''),face:pic},
+ read:{t:'Läs ordet',pic:'S O L',make:(l,w)=>({w,pick:mix([w,...others(l,x=>x!==w)])}),ask:(q,s)=>s.at<q.w.length?['Tryck och säg ljuden!']:['Läs ordet. Vilken bild?'],yes:q=>`Det står ${low(q.w)}!`,art:(q,ok,s)=>(ok?pic(q.w):'')+tiles(q.w,s.at),face:pic},
+ build:{t:'Bygg ordet',pic:'S _ L',make:(l,w)=>({w,bag:mix([...w,...(l>1?[one(LETTERS.filter(x=>!w.includes(x)))]:[])].map((c,i)=>c+i))}),ask:q=>['Bygg ordet!',`Bygg ordet ${low(q.w)}!`],yes:q=>`Det står ${low(q.w)}!`},
+ find:{t:'Hitta ordet',pic:'<em>🚗</em> BIL',make:(l,w)=>({w,pick:mix([w,...(l>1?mix(pool(l).filter(x=>x!==w)).sort((a,b)=>(b[0]===w[0])-(a[0]===w[0])).slice(0,2):others(l,x=>x[0]!==w[0]))])}),ask:q=>['Hitta ordet!',`Hitta ordet ${low(q.w)}!`],yes:q=>`Det står ${low(q.w)}!`,art:q=>pic(q.w),face:x=>txt(x)},
+ book:{t:'Böcker',pic:'<em>📖</em>'}
+};
+const KEYS=Object.keys(G),LEARN=KEYS.slice(0,5);
+const ARROW='<svg viewBox="0 0 32 32" fill="none" stroke="#14253b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16h21M17 6l10 10-10 10"/></svg>',
+ EYE='<svg viewBox="0 0 32 32" fill="none" stroke="#14253b" stroke-width="3"><path d="M2 16q14-20 28 0q-14 20-28 0z"/><circle cx="16" cy="16" r="5" fill="#14253b"/></svg>';
+const txt=w=>P.set.low?low(w):w;
+function pic(w){return `<em>${PIC[w]}</em>`}
+function tiles(w,at=0){return `<div class="word ${at>=w.length?'tight':''}">${[...w].map((c,i)=>`<button class="tile ${i<at?'done':i===at?'now':''}" data-t="${i}" aria-label="Bokstaven ${c}">${txt(c)}</button>`).join('')}</div>`}
+
+let s={v1:1,g:'',n:0,q:null,no:[],at:0,ok:false,hint:false,end:false,msg:'',sound:'',first:0,got:[],book:-1,page:0,last:''};
+
+/* ---- Framsteg: g=per spel (l nivå, r rundor, up, h historik, miss), words=ord lästa rätt på första försöket ---- */
+const blank=()=>({era:0,g:Object.fromEntries(KEYS.map(k=>[k,{l:0,r:0,up:0,h:[],miss:[]}])),words:{},set:{t:0,lv:'auto',snd:true,low:false,own:[]}});
+function tidy(d){
+  const b=blank();if(!d||typeof d!=='object')return b;const int=(x,a,z,f)=>Number.isInteger(x)&&x>=a&&x<=z?x:f,arr=x=>Array.isArray(x)?x:[];
+  b.era=+d.era||0;
+  for(const k of KEYS){const x=d.g?.[k];if(x)b.g[k]={l:int(x.l,0,3,0),r:int(x.r,0,1e6,0),up:int(x.up,0,9,0),h:arr(x.h).filter(n=>int(n,0,5,-1)>=0).slice(-10),miss:arr(x.miss).filter(w=>WORDS.includes(w)).slice(-5)}}
+  for(const w of WORDS){const n=int(d.words?.[w],1,1e6,0);if(n)b.words[w]=n}
+  const o=d.set||{};b.set={t:+o.t||0,lv:['auto','0','1','2','3'].includes(o.lv)?o.lv:'auto',snd:o.snd!==false,low:o.low===true,own:arr(o.own).filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,12)};
+  return b;
+}
+function merge(a,b){
+  if(a.era!==b.era)return a.era>b.era?a:b;
+  const o=blank();o.era=a.era;for(const k of KEYS)o.g[k]=b.g[k].r>a.g[k].r?b.g[k]:a.g[k];
+  for(const w of new Set([...Object.keys(a.words),...Object.keys(b.words)]))o.words[w]=Math.max(a.words[w]||0,b.words[w]||0);
+  o.set=b.set.t>a.set.t?b.set:a.set;return o;
+}
+let P=blank(),mine=null,busy=false,again=false;
+const local=()=>{try{localStorage.setItem('dinolas',JSON.stringify(P))}catch{}};
+try{P=tidy(JSON.parse(localStorage.getItem('dinolas')))}catch{}
+function keep(){local();sync()}
+async function sync(write=true){
+  if(!mine)return;if(busy){again=true;return}busy=true;
+  try{
+    const doc=mine.doc('progress'),snap=await doc.get();
+    if(!snap.metadata?.fromCache){ // skriv aldrig över något vi inte säkert har läst
+      const old=snap.exists?tidy(snap.data()):null;if(old)P=merge(P,old);local();
+      if(write||!old||JSON.stringify(old)!==JSON.stringify(P))await doc.set(JSON.parse(JSON.stringify(P)));
+      $('saved').textContent='Framstegen sparas på ditt Claude-konto och följer med till andra enheter där du är inloggad.';
+    }
+  }catch{$('saved').textContent='Kunde inte spara på kontot just nu. Framstegen finns kvar på den här enheten.'}
+  busy=false;if(again){again=false;return sync()}
+  if(!s.g)draw();
+}
+async function connect(){
+  try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=await user?.id();
+    if(!db||!id)return;mine=db.collection('data/users/'+id);sync(false);
+    const all=await mine.get();for(const d of all.docs){const x=d.data();if(LETTERS.includes(x?.c)&&/^data:audio\/wav;base64,[\w+/=]+$/.test(x.a))SND[x.c]=x.a}
+    if(!s.g)draw();
+  }catch{}
+}
+
+/* ---- Ljud ---- */
+const SND={},canTalk='speechSynthesis'in window,sv=()=>canTalk&&speechSynthesis.getVoices().find(v=>/^sv/i.test(v.lang));
+let player=null,queue=0;
+function hush(){queue++;player?.pause();if(canTalk)speechSynthesis.cancel()}
+function talk(t){
+  hush();if(!canTalk)return;const v=sv();if(!v&&speechSynthesis.getVoices().length)return; // hellre tyst än fel uttal
+  const u=new SpeechSynthesisUtterance(t);u.lang='sv-SE';u.rate=.8;if(v)u.voice=v;speechSynthesis.speak(u);
+}
+const auto=t=>{if(P.set.snd)talk(t)};
+const play=c=>new Promise(r=>{player=new Audio(SND[c]);player.onended=player.onerror=r;player.play().catch(r)});
+// Inspelat ljud om det finns. Annars läses vokaler (namn och ljud är lika); konsonanter får barnet säga själv.
+function phone(c){hush();if(SND[c])play(c);else if(VOWEL.includes(c))talk(c)}
+async function phones(w){hush();const me=queue;for(const c of w){if(me!==queue)return;if(SND[c])await play(c)}}
+function voice(){$('voice').textContent=sv()?'':'Den här enheten verkar sakna en svensk röst. Läs då frågorna högt själv, eller lägg till svenska under enhetens inställningar för uppläsning.'}
+function say(show,sound=show){s.msg=show;s.sound=sound;auto(sound)}
+function cheer(kind,game){
+  const own=P.set.own,l=own.length&&kind!=='book'&&Math.random()<.4?own:kind==='good'?[...PRAISE.good,...(PRAISE[game]||[]),...(PRAISE[game]||[])]:PRAISE[kind],f=l.filter(x=>x!==s.last);
+  s.last=one(f.length?f:l);return /[.!?]$/.test(s.last)?s.last:s.last+'!';
+}
+
+/* ---- Inspelning: klipps, jämnas till och sparas som WAV så att den går att spela på alla enheter ---- */
+let rec='';
+async function record(c){
+  if(rec)return;const info=t=>{$('mic').textContent=t};let st,ac;
+  try{
+    st=await navigator.mediaDevices.getUserMedia({audio:true});rec=c;drawSounds();info(`Spelar in ${c}. Säg ljudet nu!`);
+    const mr=new MediaRecorder(st),parts=[];mr.ondataavailable=e=>parts.push(e.data);
+    const done=new Promise(r=>mr.onstop=r);mr.start();setTimeout(()=>mr.stop(),2000);await done;
+    ac=new (window.AudioContext||webkitAudioContext)();
+    const raw=await ac.decodeAudioData(await new Blob(parts,{type:mr.mimeType}).arrayBuffer()),R=16000,off=new OfflineAudioContext(1,Math.ceil(raw.duration*R),R),src=off.createBufferSource();
+    src.buffer=raw;src.connect(off.destination);src.start();const x=(await off.startRendering()).getChannelData(0);
+    let top=0;for(const v of x)top=Math.max(top,Math.abs(v));if(top<.01)throw{quiet:1};
+    let a=0,b=x.length-1;while(Math.abs(x[a])<top*.12)a++;while(Math.abs(x[b])<top*.08)b--;a=Math.max(0,a-800);b=Math.min(x.length,b+1600);
+    const n=b-a,buf=new Uint8Array(44+n*2),dv=new DataView(buf.buffer),w=(o,t)=>[...t].forEach((k,i)=>buf[o+i]=k.charCodeAt(0));
+    w(0,'RIFF');dv.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,R,true);dv.setUint32(28,R*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++)dv.setInt16(44+i*2,x[a+i]/top*28000,true);
+    let bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode(...buf.subarray(i,i+8192));
+    SND[c]='data:audio/wav;base64,'+btoa(bin);hush();play(c);
+    if(mine)try{await mine.doc('ljud-'+c.charCodeAt(0)).set({c,a:SND[c]});info(`${c} är sparat. Lät det fel? Tryck och spela in igen.`)}catch{info(`${c} fungerar nu, men kunde inte sparas på kontot. Försök igen om en stund.`)}
+    else info(`${c} fungerar tills sidan stängs. Logga in på Claude för att spara.`);
+  }catch(e){info(e?.quiet?'Det blev tyst. Försök igen lite närmare mikrofonen.':'Mikrofonen går inte att använda här. Öppna sidan i webbläsaren på en dator och tillåt mikrofonen. Ljuden följer sedan med till telefonen.')}
+  finally{st?.getTracks().forEach(t=>t.stop());ac?.close();rec='';drawSounds()}
+}
+function drawSounds(){
+  $('sounds').innerHTML=LETTERS.map(c=>`<button data-c="${c}" class="${rec===c?'rec':SND[c]?'has':''}" aria-label="Spela in ${c}${SND[c]?', finns redan':''}">${c}</button>`).join('');
+  const n=LETTERS.filter(c=>SND[c]).length;$('nsnd').textContent=`${n} av ${LETTERS.length} ljud inspelade`;$('nudge').hidden=n>0;
+}
+
+/* ---- Spelet ---- */
+const step=()=>P.set.lv==='auto'?P.g[s.g].l:+P.set.lv;
+const prompt=()=>say(...G[s.g].ask(s.q,s));
+function fresh(){
+  const l=step(),old=s.q?.w,ws=pool(l),miss=P.g[s.g].miss.filter(w=>w!==old&&ws.includes(w));let q,k=0;
+  do{const w=old&&miss.length&&Math.random()<.35?one(miss):one(ws.filter(x=>k>9||!s.got.includes(x)));q=G[s.g].make(l,w)}while(q.w===old&&++k<20);
+  s.q=q;s.no=[];s.at=0;s.ok=s.hint=false;prompt();
+}
+function open(g){Object.assign(s,{g,n:0,first:0,end:false,q:null,got:[],book:-1,page:0,ok:false});if(g==='book')say('Välj en bok!');else fresh();draw();scrollTo(0,0)}
+function good(){
+  const p=P.g[s.g],w=s.q.w,clean=!s.hint;s.ok=true;s.n++;s.got.push(w);p.miss=p.miss.filter(x=>x!==w);
+  if(clean){s.first++;if(['read','build','find'].includes(s.g))P.words[w]=(P.words[w]||0)+1}else if(WORDS.includes(w))p.miss=[...p.miss,w].slice(-5);
+  say(cheer(clean?'good':'again',s.g)+' '+G[s.g].yes(s.q));hop();
+}
+function finish(){
+  const p=P.g[s.g];s.end=true;p.r++;
+  if(s.g==='book')say(cheer('book'));
+  else{
+    p.h=[...p.h,s.first].slice(-10);
+    if(P.set.lv==='auto'){p.up=s.first>=4?p.up+1:0;if(p.up>=2){p.up=0;p.l=Math.min(3,p.l+1)}else if(s.first<=1)p.l=Math.max(0,p.l-1)}
+    say(cheer('end'));
+  }
+  hop();keep();
+}
+function hop(){const d=$('dino');d.classList.remove('hop');d.getBoundingClientRect();d.classList.add('hop')}
+function wrong(x){s.no.push(x);s.hint=true;const[a,b=a]=G[s.g].ask(s.q,s);say('Titta igen. '+a,'Titta igen. '+b)}
+function answer(v){if(s.ok||s.no.includes(v))return;v===(s.q.v||s.q.w)?good():wrong(v);draw()}
+function letter(k){ // Bygg ordet
+  if(s.ok||s.no.includes(k))return;const w=s.q.w,c=k[0];
+  if(c!==w[s.at]){wrong(k)}
+  else{s.q.used=[...(s.q.used||[]),k];s.no=[];s.at++;if(s.at===w.length)good();else phone(c)}
+  draw();
+}
+function drawHome(){
+  const n=Object.keys(P.words).length;$('found').textContent=`${n} av ${WORDS.length}`;
+  $('words').innerHTML=WORDS.filter(w=>P.words[w]).map(w=>`<button data-w="${w}">${pic(w)}${txt(w)}</button>`).join('')||'<p>Här samlas orden du läser.</p>';
+  $('stats').innerHTML=LEARN.map(k=>{const p=P.g[k];return `<div class="st"><b>${G[k].t}</b><span>Nivå ${p.l+1}</span><span class="bars" role="img" aria-label="Rätt på första försöket: ${p.h.join(', ')||'inga rundor än'}">${p.h.map(x=>`<u style="height:${4+x*5}px"></u>`).join('')||'Inte spelat än'}</span></div>`}).join('');
+  $('level').value=P.set.lv;$('snd').checked=P.set.snd;$('low').checked=P.set.low;drawSounds();
+  $('own').innerHTML=P.set.own.map((t,i)=>`<button data-i="${i}" aria-label="Ta bort ${esc(t)}">${esc(t)} &nbsp;×</button>`).join('');
+}
+function draw(){
+  const home=!s.g,q=s.q;$('home').hidden=!home;$('play').hidden=home;$(home?'d1':'d2').append($('dino'));
+  if(home)return drawHome();
+  const B=$('board'),K=$('pick'),g=G[s.g],book=s.g==='book',build=s.g==='build';
+  $('say').textContent=s.msg;$('prog').hidden=book;
+  $('prog').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<s.n?'on':''}"></i>`).join('');$('prog').setAttribute('aria-label',`${s.n} av 5`);
+  B.className='';K.className='';K.innerHTML='';let go=s.ok||s.end?ARROW:'';
+  if(s.end)B.innerHTML=book?`<em class="big">${BOOKS[s.book].p}</em>`:`<div class="cards">${[...new Set(s.got)].map(w=>`<div>${pic(w)}${txt(w)}</div>`).join('')}</div>`;
+  else if(book&&s.book<0){B.className='shelf';B.innerHTML=BOOKS.map((b,i)=>`<button data-b="${i}"><em>${b.p}</em>${txt(b.t)}</button>`).join('')}
+  else if(book){const[t,p]=BOOKS[s.book].pages[s.page];B.innerHTML=`<em class="scene">${s.ok?p:''}</em><div class="line">${t.split(' ').map(w=>`<button data-r="${low(w.replace(/[.,!?]/g,''))}">${txt(w)}</button>`).join('')}</div>`;go=s.ok?ARROW:EYE}
+  else if(build){
+    B.innerHTML=pic(q.w)+`<div class="word ${s.ok?'tight':''}">${[...q.w].map((c,i)=>`<span class="tile ${i<s.at?'done':'slot'}">${i<s.at||s.hint&&i===s.at?txt(c):''}</span>`).join('')}</div>`;
+    if(!s.ok)K.innerHTML=q.bag.map(k=>`<button class="tile" data-k="${k}" ${q.used?.includes(k)?'style="visibility:hidden"':''} ${s.no.includes(k)?'data-no':''} aria-label="Bokstaven ${k[0]}">${txt(k[0])}</button>`).join('');K.className='bag';
+  }else{
+    B.innerHTML=g.art(q,s.ok,s);
+    if(!s.ok&&!(s.g==='read'&&s.at<q.w.length))K.innerHTML=q.pick.map(v=>`<button data-v="${v}" ${s.no.includes(v)?'data-no':''} aria-label="${s.g==='find'?'Ordet':'Bild'} ${low(v)}">${g.face(v)}</button>`).join('');
+    if(s.g==='find')K.className='text';
+  }
+  K.hidden=!K.innerHTML;$('go').hidden=!go;$('go').innerHTML=go;$('go').setAttribute('aria-label',go===EYE?'Visa bilden':'Nästa');
+}
+const tap=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b)};
+$('menu').innerHTML=KEYS.map(k=>`<button data-g="${k}"><span>${G[k].pic}</span>${G[k].t}</button>`).join('');
+tap('menu',b=>open(b.dataset.g));
+tap('words',b=>talk(low(b.dataset.w)));
+tap('pick',b=>b.dataset.k?letter(b.dataset.k):answer(b.dataset.v));
+tap('board',b=>{const d=b.dataset;
+  if(d.b){s.book=+d.b;s.page=0;s.ok=false;say('Läs. Titta sen!')}
+  else if(d.r)return talk(d.r);
+  else if(d.t){const i=+d.t,w=s.q.w;
+    if(s.g==='read'&&!s.ok&&i===s.at){s.at++;if(s.at===w.length)s.msg=s.sound=G.read.ask(s.q,s)[0];phone(w[i])}
+    else return phone(w[i])}
+  draw()});
+$('back').onclick=()=>{s.g='';hush();draw()};
+$('talk').onclick=()=>{if(s.g==='read'&&!s.ok&&s.at>=s.q.w.length&&[...s.q.w].every(c=>SND[c]))phones(s.q.w);else talk(s.sound)};
+$('go').onclick=()=>{
+  if(s.end){s.g='';s.end=false}
+  else if(s.g==='book'){
+    if(!s.ok){s.ok=true;say(s.msg,low(BOOKS[s.book].pages[s.page][0]))}
+    else if(++s.page>=BOOKS[s.book].pages.length)finish();
+    else{s.ok=false;say('Läs. Titta sen!')}
+  }else s.n>=5?finish():fresh();
+  draw();
+};
+const set=o=>{P.set={...P.set,...o,t:Date.now()};keep();draw()};
+$('level').onchange=e=>set({lv:e.target.value});$('snd').onchange=e=>set({snd:e.target.checked});$('low').onchange=e=>set({low:e.target.checked});
+$('addform').onsubmit=e=>{e.preventDefault();const t=$('word').value.trim();if(!t)return;$('word').value='';if(P.set.own.length<12&&!P.set.own.includes(t))set({own:[...P.set.own,t]})};
+tap('own',b=>set({own:P.set.own.filter((_,i)=>i!==+b.dataset.i)}));
+tap('sounds',b=>record(b.dataset.c));
+$('nudge').onclick=()=>{$('adult').open=true;$('rec').scrollIntoView()};
+let sure=0;$('reset').onclick=()=>{
+  const t='Börja om från början';if(!sure){sure=setTimeout(()=>{sure=0;$('reset').textContent=t},5000);$('reset').textContent='Säker? Tryck igen för att ta bort alla framsteg';return}
+  clearTimeout(sure);sure=0;$('reset').textContent=t;P={...blank(),era:Date.now(),set:P.set};keep();draw()};
+if(canTalk)speechSynthesis.onvoiceschanged=voice;voice();
+const start=d=>{if(d?.v1){const{draft,adult,...r}=d;s=r;$('word').value=draft||'';$('adult').open=!!adult}draw();connect()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...s,draft:$('word').value,adult:$('adult').open}));hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
