@@ -7,7 +7,7 @@ import { ordet, kort, ordkort, talkort, skrift } from './ting.js';
 import { saga, fonem, ljudFor, eff, LJ } from './ljud.js';
 import * as spar from './spara.js';
 
-export const B = { hero: null, barn: null, g: null, v: null, n: 1, farg: ['#ff5a6e'], acc: '#4fa83d', sist: [], stad: new Set(), tips: new Set(), felet: 0, fel: 0, mynt: 0 };
+export const B = { hero: null, barn: null, g: null, v: null, n: 1, farg: ['#ff5a6e'], acc: '#4fa83d', sist: [], stad: new Set(), tips: new Set(), felet: 0, fel: 0, mynt: 0, fran: 0, nr: 0 };
 const $ = id => document.getElementById(id);
 
 // ---------- Knappar och text ovanpå 3D-scenen ----------
@@ -77,9 +77,9 @@ export async function iOrdning(l, antal, ok, vidRatt, { r, rx, vidFel, dy = 0 } 
   let i = 0, las = false; const av = hjalp(() => i < antal ? l.find(k => k.parent && !k.userData.klar && ok(k, i)) : null);
   await lova(res => { for (const k of l) tryckbar(k, async () => { if (las || k.userData.klar || i >= antal) return; if (ok(k, i)) { k.userData.klar = 1; const j = i++; inteTryck(k); await vidRatt(k, j); if (j === antal - 1) res(); } else { las = true; B.felet++; eff('fel'); if (vidFel) vidFel(k); else skaka(k); await vanta(.35); las = false; if (B.felet % 3 === 0) M.senast = M.t - 20; } }, { r: r ?? (k.userData.h || 1) / 2, rx: rx ?? (k.userData.b || 1) / 2, dy }); }); av(); for (const k of l) inteTryck(k);
 }
-// En runda i taget: ny grupp, prickar överst, ett mynt per klarad runda
+// En runda i taget: ny grupp, prickar överst, ett mynt per klarad runda. B.nr är rundan man är på. Byggs spelet om (skärmen vrids) börjar det på B.fran.
 export function nyGrupp() { for (const f of [...B.stad]) f(); B.stad.clear(); rensaTryck(); lyssna.ner = lyssna.flytt = lyssna.upp = null; B.sistF = null; if (B.g) { slang(B.g); } B.g = new T.Group(); scen.add(B.g); return B.g; }
-export async function varv(l, f) { ui.prick(l.length, 0); for (let i = 0; i < l.length; i++) { nyGrupp(); B.felet = 0; await f(l[i], i); if (B.felet) B.fel++; ui.prick(l.length, i + 1); tjana(1); await vanta(.35); const g = B.g; if (i < l.length - 1) { rensaTryck(); await tw(.25, t => { for (const o of g.children) if (!o.userData.stanna) o.scale.multiplyScalar(1 - t * .5); }); } } nyGrupp(); }
+export async function varv(l, f) { ui.prick(l.length, B.fran); for (let i = B.fran; i < l.length; i++) { B.nr = i; nyGrupp(); B.felet = 0; await f(l[i], i); if (B.felet) B.fel++; B.nr = i + 1; ui.prick(l.length, i + 1); tjana(1); await vanta(.35); const g = B.g; if (i < l.length - 1) { rensaTryck(); await tw(.25, t => { for (const o of g.children) if (!o.userData.stanna) o.scale.multiplyScalar(1 - t * .5); }); } } nyGrupp(); }
 
 // ---------- Ord och tal att välja mellan ----------
 export const vi = id => VARLDAR.findIndex(v => v.id === id);
