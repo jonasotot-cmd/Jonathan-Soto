@@ -4,6 +4,7 @@ import { Lera, mat, brus3, TID } from './lera.js';
 import { M, V, varje, kl, mix, rnd, en, scen, ljus, himmel, omgivning, gnista, glod, flack, bild, K, E, fx } from './motor.js';
 import { FARDIG } from './figurer.js';
 import { N } from './data.js';
+import { visaBakgrund, BILDER } from './bakgrund.js';
 
 const PI = Math.PI, S = Math.sin, C = Math.cos;
 let fro = 1; const slump = (a = 1, b) => { fro = Math.imul(fro ^ fro >>> 15, 2246822519) + 0x9e3779b9 | 0; const r = ((fro ^ fro >>> 13) >>> 0) / 4294967296; return b === undefined ? r * a : a + r * (b - a); };
@@ -161,10 +162,16 @@ export const STIL = {
   rymd: { him: { topp: '#070a24', mitt: '#1a1850', botten: '#5a3f98', sol: [.5, .5, -.6], solf: '#ffffff', solk: .5, stj: 1.25 }, dim: ['#4a3f88', 30, 95], sol: [6, 9, 7, '#fff6ea', 2.9], fyll: ['#8a9aff', '#8a7fc0', .9], env: ['#3f4aa8', '#c4c0f0', '#8a84b8'], acc: '#5a5af0', bok: ['#ff6b8a', '#ffd23d', '#5fe0ff', '#8aff9a', '#ff9d42', '#c79bff'] },
   slott: { him: { topp: '#5a6be0', mitt: '#ffa8c8', botten: '#ffe9b8', sol: [-.35, .2, -.9], solf: '#ffe0a0', solk: 1.3 }, dim: ['#f5c8d5', 26, 86], sol: [-6, 8, 8, '#ffe2bd', 2.8], fyll: ['#e8d0ff', '#c8b86a', .8], env: ['#b8a8f0', '#ffe8dc', '#b8c878'], acc: '#c9458a', bok: ['#e2354f', '#ff9d1f', '#8a5af0', '#2f8fe0', '#3fae6a', '#ff6fa8'] },
 };
+const MED_BILD = ['ang', 'hav', 'vulkan', 'is', 'bond', 'stad'], EXTRA = ['dal-start', 'dal-skapa', 'dal-park', 'dal-gard', 'hav-ute', 'vulkan-sten', 'is-bana', 'stad-bana', 'rymd-bana'];
+// Det som rör sig framför de färdigritade bilderna
+const LIV = {};
 export let NU = null;
-// Bygger världen och tänder dess ljus. Bara en värld finns i minnet åt gången.
-export function visaVarld(id) {
-  if (NU?.id === id) { ljusFor(id); NU.g.visible = NU.h.visible = true; return NU; } stangVarld(); fro = 1; for (const c of id) fro = Math.imul(fro, 31) + c.charCodeAt(0) | 0;
+for (const id of MED_BILD) for (const vy of ['spel', 'karta']) BILDER.add(id + '-' + vy); for (const x of EXTRA) BILDER.add(x);
+// Bygger världen och tänder dess ljus. Bara en värld finns i minnet åt gången. Finns den färdigritade bilden visas den, annars byggs världen på plats.
+export function visaVarld(id, vy = 'spel') {
+  const b = visaBakgrund(id, vy); if (b) { stangVarld(); const g = new T.Group(), h = new T.Group(), f = LIV[id]?.(g, vy, b.j); scen.add(g, h); return NU = { id, vy, g, h, s: STIL[id] || STIL.ang, bild: b, sluta: varje(dt => { if (g.visible) f?.(dt); }) }; }
+  if (!BYGG[id]) id = 'ang';
+  if (NU?.id === id && !NU.bild) { ljusFor(id); NU.g.visible = NU.h.visible = true; return NU; } stangVarld(); fro = 1; for (const c of id) fro = Math.imul(fro, 31) + c.charCodeAt(0) | 0;
   const g = new T.Group(), s = STIL[id], f = BYGG[id](g); const h = himmel(s.him); scen.add(g, h); NU = { id, g, h, s, sluta: varje(dt => { if (g.visible) f?.(dt); }) }; ljusFor(id); return NU;
 }
 export function stangVarld() { if (!NU) return; NU.sluta(); NU.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh && ![...gc.values(), ...fc.values()].includes(o.geometry)) o.geometry.dispose?.(); }); NU.g.removeFromParent(); NU.h.removeFromParent(); NU = null; }

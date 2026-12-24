@@ -1,7 +1,8 @@
 // Alla levande figurer: hjältedinon, barnets figur och tolv dinosaurier. Mjuk lera på ett skelett som rör sig.
 import * as T from '../lib/three.js';
 import { Lera, mat } from './lera.js';
-import { M, V, varje, tw, vanta, lova, kl, mix, rnd, en, E, scen, fx, gnista } from './motor.js';
+import { M, V, varje, tw, vanta, lova, kl, mix, rnd, en, E, scen, fx, gnista, flack } from './motor.js';
+import { ytmat, Oga2, hamtaYta } from './yta.js';
 
 const BRUN = '#8f5730', LJUS = '#dca871', MORK = '#6b3f22', ROD = '#cf2438', CREME = '#fff3dc', MUN = '#7a1f2b', TUNGA = '#ff7f8c', TAND = '#ffffff', KIND = '#e8806a';
 
@@ -19,6 +20,8 @@ class Oga extends T.Group {
   satt(o) { this.lock.rotation.x = mix(1.62, -.95, o); }
 }
 
+// Ögonlockens färg på de nya figurerna
+const LOCK = { hero: '#b87a48' };
 // ---------- Skelett och rörelser ----------
 const B0 = new Map(); // färdiga nät, så att samma figur kan användas på flera ställen
 export const FARDIG = new Map(); // nät som laddats färdiga från fil
@@ -31,17 +34,29 @@ export function munFor(id, def) {
     m.e([0, y - h * .98, z], [b * .56, h * .5, 1], { c: TUNGA, farg: 1, kant: .014 }); if (o.tand === 'hugg') for (const s of [-1, 1]) m.fri((x, v) => { const t = kl((y + h * .05 - v) / (h * .5)); return Math.max(Math.abs(x - s * b * .46) - h * .2 * (1 - t), y - h * .42 - v); }, [0, 0, 0], [0, 0, 0], { c: TAND, farg: 1, kant: .012 }); else m.fri((x, v) => Math.abs(v - (y - h * .14 + x * x / 2 / R)) - h * .15, [0, 0, 0], [0, 0, 0], { c: TAND, farg: 1, kant: .012 });
     g = m.bygg({ cell: Math.min(.024, h * .16), ao: 0 }); g.translate(0, -y, 0); } B0.set(k, g); } return B0.get(k);
 }
+// En mjuk mörk fläck precis under fötterna, så att figuren verkligen står på marken. Den ligger kvar på marken när figuren hoppar.
+const fp = V(), fs = V(), fq = new T.Quaternion(), fe = new T.Euler();
+function fotskugga(f, bx, bz, dz = 0) {
+  const m = flack(1, .5, '#140a22'), k = m.material; k.polygonOffset = true; k.polygonOffsetFactor = -4; k.polygonOffsetUnits = -60; m.rotation.order = 'YXZ'; m.visible = false; let mark = 0, x = 0, y = 1e6, z = 0, lugn = 0;
+  const av = varje(dt => {
+    let syns = !f.rider; for (let o = f; syns && o; o = o.parent) { if (!o.visible) syns = false; else if (!o.parent && o !== scen) syns = false; } if (!syns) { if (m.parent) m.removeFromParent(); m.visible = false; y = 1e6; return; }
+    f.updateWorldMatrix(true, false); f.matrixWorld.decompose(fp, fq, fs); const ny = !m.visible || Math.abs(fp.x - x) + Math.abs(fp.z - z) > 1.6, vy = Math.abs(fp.y - y) / Math.max(dt, .004); lugn = vy < .4 ? lugn + dt : 0; if (ny || lugn > .1) mark = fp.y; x = fp.x; y = fp.y; z = fp.z;
+    if (!m.parent) scen.add(m); m.visible = true; const r = fe.setFromQuaternion(fq, 'YXZ').y, h = kl((fp.y - mark) / (1.3 * fs.y)); m.rotation.set(-Math.PI / 2, r, 0); m.position.set(fp.x + Math.sin(r) * dz * fs.z, mark + .03, fp.z + Math.cos(r) * dz * fs.z); m.scale.set(bx * fs.x * (1 - h * .3), bz * fs.z * (1 - h * .3), 1); k.opacity = .5 * (1 - h) ** 1.5;
+  });
+  return () => { av(); m.removeFromParent(); k.dispose(); };
+}
 export class Figur extends T.Group {
   constructor(id, def) {
     super(); this.sort = id; this.def = def; this.namn = {}; this.vila = {}; const bones = [];
     for (const [n, f, p] of def.ben) { const b = new T.Bone(); b.position.set(...p); if (f) { const q = def.ben.find(x => x[0] === f)[2]; b.position.sub(V(...q)); this.namn[f].add(b); } this.namn[n] = b; bones.push(b); this.vila[n] = b.position.clone(); }
-    this.rot = new T.Group(); this.add(this.rot); const g = natFor(id, def), m = this.nat = new T.SkinnedMesh(g, mat({ vc: true, r: def.r ?? .55, kant: .4, key: 'fig' })); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.add(bones[0]); this.rot.add(m); this.updateMatrixWorld(true); m.bind(new T.Skeleton(bones));
-    this.ogon = (def.ogon || []).map(o => { const e = new Oga(o.r, o.lock || def.lock || BRUN, o.iris || '#5a3a1c'), q = def.ben.find(x => x[0] === (o.ben || 'huvud'))[2]; e.position.set(o.p[0] - q[0], o.p[1] - q[1], o.p[2] - q[2]); e.rotation.set(o.ry ? 0 : 0, o.v || 0, 0); this.namn[o.ben || 'huvud'].add(e); e.satt(1); return e; });
-    if (def.mun) { const q = def.ben.find(x => x[0] === 'huvud')[2]; this.mun = new T.Mesh(munFor(id, def), mat({ vc: true, r: .4, kant: .1, key: 'mun' })); this.mun.position.set(-q[0], def.mun.y - q[1], -q[2]); this.namn.huvud.add(this.mun); }
+    this.rot = new T.Group(); this.add(this.rot); const g = natFor(id, def), yt = this.yta = g.userData.yta, m = this.nat = new T.SkinnedMesh(g, yt ? ytmat(yt) : mat({ vc: true, r: def.r ?? .55, kant: .4, key: 'fig' })); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.add(bones[0]); this.rot.add(m); this.updateMatrixWorld(true); m.bind(new T.Skeleton(bones));
+    this.ogon = (def.ogon || []).map(o => { const e = new (yt ? Oga2 : Oga)(o.r, (yt && LOCK[id]) || o.lock || def.lock || BRUN, o.iris || '#5a3a1c'), q = def.ben.find(x => x[0] === (o.ben || 'huvud'))[2]; e.position.set(o.p[0] - q[0], o.p[1] - q[1], o.p[2] - q[2]); e.rotation.set(o.ry ? 0 : 0, o.v || 0, 0); this.namn[o.ben || 'huvud'].add(e); e.satt(1); return e; });
+    if (def.mun && !yt) { const q = def.ben.find(x => x[0] === 'huvud')[2]; this.mun = new T.Mesh(munFor(id, def), mat({ vc: true, r: .4, kant: .1, key: 'mun' })); this.mun.position.set(-q[0], def.mun.y - q[1], -q[2]); this.namn.huvud.add(this.mun); }
     this.t = rnd(9); this.blink = rnd(1, 4); this.vikt = { ga: 0 }; this.lage = {}; this.fart = 1; this.sm = 1; this.blick = V(0, 0, 0); this.steg = 0; this.akt = null; this.h = def.h || 2; this.takt = 1;
     this.scale.setScalar(def.skala || 1); this.grund = def.skala || 1; this.sluta = varje(dt => this.uppdatera(dt)); def.efter?.(this);
+    { g.computeBoundingBox(); const b = g.boundingBox, w = kl(b.max.x - b.min.x, .6, 3.2), l = kl(b.max.z - b.min.z, .6, 5); this.skugga = fotskugga(this, w * 1.12, Math.min(l, w * 2) * .98, kl((b.max.z + b.min.z) / 2, -.5, .5)); }
   }
-  bort() { this.sluta(); this.removeFromParent(); }
+  bort() { this.sluta(); this.skugga?.(); this.removeFromParent(); }
   // fäst något på ett ben, med platsen angiven i figurens egna mått
   fast(o, ben, p = [0, 0, 0]) { const q = this.def.ben.find(x => x[0] === ben)[2]; o.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); this.namn[ben].add(o); return o; }
   // rörelser som spelas en gång. Funktionen får t = 0…1 och ändrar benen.
@@ -78,7 +93,7 @@ export class Figur extends T.Group {
     this.pre?.(dt, n, r);
     const a = this.akt; if (a) { a.t += dt; const k = kl(a.t / a.d); a.f(k, n, r, this, a, a.t); if (k >= 1) { this.akt = null; a.res(); } }
     if (sov > .01) { r.rotation.z += .0; n.huvud.rotation.x += .5 * sov; n.huvud.position.y -= .28 * sov; r.position.y -= (d.sank ?? .3) * sov; r.scale.y *= 1 - .06 * sov; if ((this.zt = (this.zt || 0) + dt) > .9) { this.zt = 0; const p = n.huvud.getWorldPosition(V()); gnista(V(p.x + .3, p.y + .4, p.z), { vx: .35, vy: .6, l: 1.8, s: .34, f: 6, c: '#dff2ff', vr: 0, vag: .3 }); } }
-    if (this.mun) { const g = n.kak ? n.kak.rotation.x : 0; if (n.kak) n.kak.rotation.x = g * .28; this.mun.scale.y = sov > .5 ? .3 : .82 + g * 1.5; }
+    if (this.mun) { const g = n.kak ? n.kak.rotation.x : 0; if (n.kak) n.kak.rotation.x = g * .28; this.mun.scale.y = sov > .5 ? .3 : .82 + g * 1.5; } else if (this.yta?.mun && n.kak) n.kak.rotation.x = sov > .5 ? -.12 : n.kak.rotation.x * .6 - .02;
     // blinka
     this.blink -= dt; let o = 1; if (this.blink < .16) o = Math.abs(this.blink - .08) / .08; if (this.blink < 0) this.blink = rnd(1.6, 5); o = Math.min(o, vaken, this.lage.glad ? .72 : 1, this.lock ?? 1); for (const e of this.ogon) e.satt(this.lage.radd ? 1.25 : o); this.lock = 1; this.lage.radd = 0;
   }
@@ -195,16 +210,26 @@ export const BARNDELAR = {
   arm: l => l.c([0, 0, 0], [0, -.25, .02], .085, .072), hand: l => l.e([0, -.32, .03], [.075, .08, .075]).e([.045, -.3, .08], .032, { k: .02 }),
   ben: l => l.c([0, .06, 0], [0, -.2, 0], .115, .098), sko: l => { l.e([0, -.27, .05], [.1, .085, .155], { c: '#ffffff' }).b([0, -.325, .05], [.105, .03, .165], .028, { c: '#d9dbe6', k: .01, mj: .006 }); },
 };
+const BARNBEN = [['kropp', '', [0, .52, 0]], ['huvud', 'kropp', [0, 1.02, 0]], ['kak', 'huvud', [0, 1.24, .1]], ['armV', 'kropp', [-.235, .87, 0]], ['armH', 'kropp', [.235, .87, 0]], ['benV', '', [-.115, .36, 0]], ['benH', '', [.115, .36, 0]]];
 export class Barn extends T.Group {
   constructor(u = {}) {
-    super(); const g = n => { const o = new T.Group(); this.add(o); return o; }; this.rot = new T.Group(); this.add(this.rot); this.delar = {}; this.t = rnd(9); this.blink = 2; this.h = 1.62; this.vikt = 0; this.steg = 0; this.blick = V(); this.lage = {};
+    super(); this.rot = new T.Group(); this.add(this.rot); this.delar = {}; this.t = rnd(9); this.blink = 2; this.h = 1.62; this.vikt = 0; this.steg = 0; this.blick = V(); this.lage = {}; if (FARDIG.has('barn')) return this.nyKropp(u);
     const m = (id, c, p, o = {}) => { const q = new T.Mesh(del(id, BARNDELAR[id], o), mat({ c, vc: true, r: .62, kant: .3, key: 'b' })); q.castShadow = q.receiveShadow = true; p.add(q); this.delar[id + (o.nr || '')] = q; return q; }, led = (p, x, y, z) => { const q = new T.Group(); q.position.set(x, y, z); p.add(q); return q; }, n = this.namn = {};
     n.kropp = led(this.rot, 0, .52, 0); m('troja', VIT, n.kropp); m('taggar', VIT, n.kropp, { cell: .024 }); n.huvud = led(n.kropp, 0, .5, 0); m('huvud', VIT, n.huvud); m('kind', '#ff8f86', n.huvud); n.mun = led(n.huvud, 0, .165, 0); const mu = m('mun', VIT, n.mun, { cell: .017 }); mu.position.y = -.165; this.hr = led(n.huvud, 0, 0, 0); m('bryn', VIT, n.huvud, { cell: .018 });
     this.ogon = [-1, 1].map(s => { const e = new T.Group(); e.position.set(s * .165, .36, .328); e.rotation.y = s * .22; const k = new T.Mesh(ggeo, mat({ c: '#1d1420', r: .06, kant: 0, env: 1.3, key: 'bo' })); k.scale.set(.07, .096, .035); e.add(k); for (const [x, y, r] of [[-.018, .032, .022], [.02, -.03, .011]]) { const w = new T.Mesh(ggeo, glimt); w.position.set(x, y, .032); w.scale.set(r, r, r * .4); e.add(w); } n.huvud.add(e); return e; });
     [['V', -1], ['H', 1]].forEach(([k, s]) => { const a = n['arm' + k] = led(n.kropp, s * .235, .35, 0); m('arm', VIT, a, { nr: k }); m('hand', VIT, a, { nr: k }); const b = n['ben' + k] = led(this.rot, s * .115, .36, 0); m('ben', '#33507e', b, { nr: k }); m('sko', '#ff5a4d', b, { nr: k }); });
     this.kla(u); this.sluta = varje(dt => this.uppdatera(dt)); this.grund = 1;
   }
-  kla(u) { this.u = u = { hud: 1, har: 1, frisyr: 0, troja: 0, ...u }; const f = (id, c) => { const q = this.delar[id]; q.material = mat({ c, vc: true, r: .62, kant: .3, key: 'b' }); }, h = HUD[u.hud] || HUD[1]; f('huvud', h); f('handV', h); f('handH', h); const t = TROJA[u.troja] || TROJA[0]; f('troja', t); f('armV', t); f('armH', t); f('taggar', u.troja === 1 ? '#ffd23d' : '#ff5a4d'); const c = HAR[u.har] || HAR[1]; f('bryn', new T.Color(c).multiplyScalar(.75).getStyle()); this.hr.clear(); const fr = FRISYR[u.frisyr] || 'kort', q = new T.Mesh(del(fr, BARNDELAR[fr], { cell: .04 }), mat({ c, vc: true, r: .7, kant: .5, key: 'b' })); q.castShadow = true; this.hr.add(q); return this; }
+  // Den nya kroppen: ett enda nät med mjuka leder. Hud, tröja, byxor, skor och ögonbryn färgas var för sig.
+  nyKropp(u) {
+    const g = FARDIG.get('barn')(), n = this.namn = {}, ben = BARNBEN.map(([id, f, p]) => { const b = new T.Bone(), q = f ? BARNBEN.find(x => x[0] === f)[2] : [0, 0, 0]; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); n[id] = b; (f ? n[f] : this.rot).add(b); return b; }); this.ny = ytmat(g.userData.yta, { toner: 5 }); const m = this.nat = new T.SkinnedMesh(g, this.ny); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.rot.add(m); this.updateMatrixWorld(true); m.bind(new T.Skeleton(ben)); n.mun = new T.Group();
+    this.hr = new T.Group(); this.hr.position.y = -1.02; n.huvud.add(this.hr); this.ogon = [-1, 1].map(s => { const e = new Oga2(.124, HUD[1], '#6e4526', { stor: .7 }); e.position.set(s * .158, .358, .258); e.rotation.y = s * .2; n.huvud.add(e); e.satt(1); return e; }); this.kla(u); this.sluta = varje(dt => this.uppdatera(dt)); this.grund = 1; this.skugga = fotskugga(this, 1.05, .82, .04); return this;
+  }
+  klaNy(u) {
+    const t = this.ny.userData.toner, h = HUD[u.hud] || HUD[1], c = HAR[u.har] || HAR[1], fr = FRISYR[u.frisyr] || 'kort', satt = (i, a, b = '#ffffff') => { t.uT.value[i].set(a); t.uT2.value[i].set(b); }; satt(0, h); satt(1, TROJA[u.troja] || TROJA[0], u.troja === 1 ? '#ffd23d' : u.troja === 3 ? '#fff3d8' : '#ff5a4d'); satt(2, '#ffffff'); satt(3, '#ffffff'); satt(4, c); t.uT.value[4].multiplyScalar(.9); for (const e of this.ogon) e.lock.material.color.set(h).multiplyScalar(.93);
+    hamtaYta('barn-har-' + fr, FARDIG).then(ok => { if (!ok || this.u !== u) return; const g = FARDIG.get('barn-har-' + fr)(), q = new T.Mesh(g, ytmat(g.userData.yta, { c: new T.Color(c).multiplyScalar(1.25).getStyle(), sss: [.2, .16, .12], kant: .35 })); q.castShadow = q.receiveShadow = true; this.hr.clear(); this.hr.add(q); }); return this;
+  }
+  kla(u) { this.u = u = { hud: 1, har: 1, frisyr: 0, troja: 0, ...u }; if (this.ny) return this.klaNy(u); const f = (id, c) => { const q = this.delar[id]; q.material = mat({ c, vc: true, r: .62, kant: .3, key: 'b' }); }, h = HUD[u.hud] || HUD[1]; f('huvud', h); f('handV', h); f('handH', h); const t = TROJA[u.troja] || TROJA[0]; f('troja', t); f('armV', t); f('armH', t); f('taggar', u.troja === 1 ? '#ffd23d' : '#ff5a4d'); const c = HAR[u.har] || HAR[1]; f('bryn', new T.Color(c).multiplyScalar(.75).getStyle()); this.hr.clear(); const fr = FRISYR[u.frisyr] || 'kort', q = new T.Mesh(del(fr, BARNDELAR[fr], { cell: .04 }), mat({ c, vc: true, r: .7, kant: .5, key: 'b' })); q.castShadow = true; this.hr.add(q); return this; }
   bort() { this.sluta(); this.removeFromParent(); }
   gor(namn, s) { return Figur.prototype.gor.call(this, namn, s); } stanna() { this.akt?.res(); this.akt = null; } prata(s) { this.pratar = M.t + s; } titta(p) { this.tittar = p; } vand(...a) { return Figur.prototype.vand.apply(this, a); } ga(...a) { return Figur.prototype.ga.apply(this, a); }
   uppdatera(dt) {
@@ -215,7 +240,7 @@ export class Barn extends T.Group {
     if (this.rider) { n.benV.rotation.x = n.benH.rotation.x = -1.25; n.benV.rotation.z = -.75; n.benH.rotation.z = .75; n.armV.rotation.x = n.armH.rotation.x = -.85; r.position.y -= .3; }
     if (this.pratar > M.t) n.mun.scale.set(1, .7 + Math.abs(S(t * 11)) * .9, 1);
     const a = this.akt; if (a) { a.t += dt; const k = kl(a.t / a.d); a.f(k, n, r, this, a, a.t); if (k >= 1) { this.akt = null; a.res(); } if (['jubla', 'dansa', 'hoppa', 'snurra'].includes(a.namn)) n.mun.scale.set(1.12, 1.5, 1); if (a.namn === 'radd') n.mun.scale.set(.6, 1.5, 1); }
-    this.blink -= dt; const o = this.lage.sov ? .06 : this.blink < .14 ? Math.max(.08, Math.abs(this.blink - .07) / .07) : 1; if (this.blink < 0) this.blink = rnd(1.8, 5); for (const e of this.ogon) e.scale.y = o; this.lage.radd = 0;
+    this.blink -= dt; const o = this.lage.sov ? .06 : this.blink < .14 ? Math.max(.08, Math.abs(this.blink - .07) / .07) : 1; if (this.blink < 0) this.blink = rnd(1.8, 5); if (this.ny) { for (const e of this.ogon) { e.satt(o); e.kula.rotation.set(-this.blick.y * .5, this.blick.x * .4, 0); } n.kak.rotation.x = this.lage.sov ? -.1 : kl((n.mun.scale.y - .8) * .32, -.04, .4); } else for (const e of this.ogon) e.scale.y = o; this.lage.radd = 0;
   }
 }
 // Barnet rider på dinon

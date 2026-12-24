@@ -46,7 +46,7 @@ export function starta(el) {
   R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1.02; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
   sol.castShadow = true; sol.shadow.mapSize.set(1536, 1536); sol.shadow.bias = -.0006; sol.shadow.normalBias = .055; sol.shadow.radius = 5; Object.assign(sol.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 50 });
   M.max = Math.min(devicePixelRatio || 1, 2); M.dpr = M.max; storlek(); addEventListener('resize', storlek); new ResizeObserver(storlek).observe(el.parentNode);
-  el.addEventListener('webglcontextlost', e => { e.preventDefault(); M.borta = performance.now(); }); el.addEventListener('webglcontextrestored', () => { M.borta = 0; const l = omgNu; envs.clear(); pm = null; if (l) omgivning(...l); });
+  el.addEventListener('webglcontextlost', e => { e.preventDefault(); M.borta = performance.now(); }); el.addEventListener('webglcontextrestored', () => { M.borta = 0; const l = omgNu; envs.clear(); pm = null; if (l) omgivning(...l); M.ater?.(); });
   requestAnimationFrame(ruta);
 }
 const lyss = new Set(); export const vidStorlek = f => { lyss.add(f); return () => lyss.delete(f); };
