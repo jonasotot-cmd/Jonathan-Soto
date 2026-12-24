@@ -243,6 +243,8 @@ export class Barn extends T.Group {
     this.blink -= dt; const o = this.lage.sov ? .06 : this.blink < .14 ? Math.max(.08, Math.abs(this.blink - .07) / .07) : 1; if (this.blink < 0) this.blink = rnd(1.8, 5); if (this.ny) { for (const e of this.ogon) { e.satt(o); e.kula.rotation.set(-this.blick.y * .5, this.blick.x * .4, 0); } n.kak.rotation.x = this.lage.sov ? -.1 : kl((n.mun.scale.y - .8) * .32, -.04, .4); } else for (const e of this.ogon) e.scale.y = o; this.lage.radd = 0;
   }
 }
+// Håret till en figur, så att det är på plats innan skärmen visas
+export const hamtaHar = (u, alla) => Promise.all((alla ? FRISYR : [FRISYR[u?.frisyr] || 'kort']).map(f => hamtaYta('barn-har-' + f, FARDIG)));
 // Barnet rider på dinon
-export function rid(barn, dino) { barn.removeFromParent(); barn.rider = true; barn.scale.setScalar(.8); barn.rotation.set(0, 0, 0); dino.fast(barn, 'kropp', [0, 1.22, -.42]); return barn; }
+export function rid(barn, dino) { barn.removeFromParent(); barn.rider = true; barn.scale.setScalar(.8); barn.rotation.set(0, 0, 0); dino.fast(barn, 'kropp', [0, 1.3, -.74]); return barn; }
 export function klivAv(barn, p, foralder = scen) { barn.removeFromParent(); barn.rider = false; barn.scale.setScalar(1); barn.rotation.set(0, 0, 0); foralder.add(barn); barn.position.copy(p); }
