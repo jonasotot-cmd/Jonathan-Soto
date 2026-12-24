@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
 <title>Dinons läsespel</title>
-<meta name="claude:search" content="Swedish learn-to-read games for children who know their letters. A dinosaur guides six short games: first sounds, rhymes, sounding out words, building words, finding words and tiny picture books. It speaks Swedish letter sounds and words, and an adult can record their own. Read words are collected as picture cards. Navy, brown and red, large rounded tiles.">
+<meta name="claude:search" content="Swedish learn-to-read games for children who know their letters. A dinosaur guides six short games: first sounds, rhymes, sounding out words, building words, finding words and tiny picture books. Twelve small levels are eggs: four stars hatch a baby dinosaur and unlock the next level. It speaks Swedish letter sounds and words, and an adult can record their own. Read words are collected as picture cards. Navy, brown and red, large rounded tiles.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -17,9 +17,17 @@ em{font-style:normal;line-height:1.1}
 #say{background:var(--cream);color:var(--ink);border-radius:22px;padding:14px 16px;font-size:clamp(21px,5.6vw,30px);font-weight:600;line-height:1.2;min-height:88px;display:flex;align-items:center}
 button{font:inherit;font-weight:600;color:var(--ink);background:var(--cream);border:0;border-radius:20px;min-height:56px;padding:8px 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 0 #c9b998}
 button:active{transform:translateY(4px);box-shadow:none}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--peach);outline-offset:3px}
+#path{background:var(--deep);border-radius:26px;padding:14px 12px 12px}#path h2{align-items:center;margin:0 6px 8px}#path h2 span{color:var(--cream);font-size:26px}#need{display:flex;gap:4px}.star{width:26px;height:26px;display:block}#need .star path:first-child{fill:#2c4c74}
+#eggs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#eggs button{background:none;box-shadow:none;padding:4px 3px;min-height:0;border-radius:16px}#eggs button:active{transform:scale(.94)}#eggs [aria-current]{background:#36587f;box-shadow:0 0 0 3px var(--peach)}.egg{display:block;width:100%;max-width:64px;margin:auto;overflow:visible}#eggs .lid{display:none}.wob .egg{animation:wob .5s}
+@keyframes wob{20%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}80%{transform:rotate(-4deg)}}
+#board.hatch{background:none;min-height:260px}.hatch .egg{max-width:220px;animation:wob .45s 2}.hatch .baby{animation:up .7s 1s both cubic-bezier(.3,1.6,.6,1)}.hatch .lid{transform-origin:32px 44px;animation:lid .8s 1s both}
+@keyframes up{from{transform:translateY(34px)}}@keyframes lid{to{transform:translate(34px,-6px) rotate(70deg);opacity:0}}
+.cards.hi{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.cards.hi em{font-size:66px}.cards.hi button,.cards.hi div{font-size:27px;padding:10px 2px}
+.won{width:100%}.won .star{width:96px;height:96px;margin:auto;animation:pop .6s}@keyframes pop{from{transform:scale(.2) rotate(-40deg)}60%{transform:scale(1.15)}}
+#menu button{position:relative}.mark{position:absolute;top:8px;right:8px}#menu .next{animation:glow 1.6s infinite}@keyframes glow{50%{box-shadow:0 5px 0 #c9b998,0 0 0 7px #ffd9b0aa}}
 #menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#menu button{display:grid;gap:4px;grid-template-rows:76px auto;font-size:21px}#menu span{display:flex;gap:8px;align-items:center;justify-content:center;font-size:36px;font-weight:700;color:var(--red);white-space:nowrap}
 .bar{display:flex;justify-content:space-between;align-items:center}.bar button{width:60px;height:56px;padding:12px}.bar svg{width:100%;height:100%}
-#prog{display:flex;gap:7px}#prog i{width:22px;height:27px;border-radius:50%/60% 60% 40% 40%;background:#36587f}#prog i.on{background:var(--peach)}
+#prog{display:flex;gap:7px}#prog i{width:22px;height:22px;border-radius:50%;background:#36587f}#prog i.on{background:var(--peach)}
 #board{background:var(--cream);color:var(--ink);border-radius:26px;padding:20px 12px;min-height:190px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}#board>em{font-size:92px}
 .word{display:flex;gap:12px;transition:gap .5s;justify-content:center;width:100%}.word.tight{gap:2px}
 .tile{width:74px;height:86px;min-height:0;padding:0;font-size:52px;font-weight:700;line-height:1;border-radius:18px;background:#fff;color:var(--navy);border:4px solid #d9c7a3;box-shadow:none;display:flex;align-items:center;justify-content:center;flex:0 1 74px}
@@ -31,21 +39,21 @@ button:active{transform:translateY(4px);box-shadow:none}button:focus-visible,sum
 [data-no]{opacity:.3}
 #go{background:#8fd18a;box-shadow:0 5px 0 #4f8d4b;min-height:84px;width:100%}#go svg{width:58px;height:58px;display:block;margin:auto}
 .cards,#words{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;width:100%}.cards{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
-.cards div,#words button{display:grid;justify-items:center;gap:2px;font-size:20px;font-weight:700;letter-spacing:.03em;padding:8px 2px;border-radius:16px}.cards em,#words em{font-size:42px}#words p{grid-column:1/-1;color:var(--peach)}.cards div{background:#fff}
-#board.shelf{background:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#board.shelf button{display:grid;justify-items:center;align-content:center;gap:10px;min-height:190px;font-size:28px;font-weight:700;color:#fff;background:var(--red);box-shadow:inset 10px 0 0 #96202b,0 5px 0 #6f1620;border-radius:8px 18px 18px 8px}#board.shelf button:nth-child(2){background:#3f7fc4;box-shadow:inset 10px 0 0 #2d619b,0 5px 0 #214a78}#board.shelf button:nth-child(3){background:var(--brown);box-shadow:inset 10px 0 0 #5f3a1f,0 5px 0 #432812}#board.shelf em{font-size:60px}
+.cards div,#words button{display:grid;justify-items:center;gap:2px;font-size:20px;font-weight:700;letter-spacing:.03em;padding:8px 2px;border-radius:16px}.cards em,#words em{font-size:42px}#words p{grid-column:1/-1;color:var(--peach)}.cards div,.cards button{background:#fff;color:var(--ink);box-shadow:none}.cards button{display:grid;justify-items:center;gap:2px;font-size:20px;font-weight:700;letter-spacing:.03em;padding:8px 2px;border-radius:16px;box-shadow:0 4px 0 #d9c7a3}
+#board.shelf{background:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#board.shelf button{display:grid;justify-items:center;align-content:center;gap:10px;min-height:190px;font-size:28px;font-weight:700;color:#fff;background:var(--red);box-shadow:inset 10px 0 0 #96202b,0 5px 0 #6f1620;border-radius:8px 18px 18px 8px}#board.shelf button:nth-child(2){background:#3f7fc4;box-shadow:inset 10px 0 0 #2d619b,0 5px 0 #214a78}#board.shelf button:nth-child(3){background:var(--brown);box-shadow:inset 10px 0 0 #5f3a1f,0 5px 0 #432812}#board.shelf em{font-size:60px}#board.shelf .shut{opacity:.45}#board.shelf small{font-size:19px}
 #board .scene{min-height:104px;width:100%;text-align:center;font-size:clamp(56px,17vw,88px)}#board .big{font-size:130px}
 .line{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center}.line button{background:none;box-shadow:none;border-bottom:4px solid #d9c7a3;border-radius:0;font-size:clamp(34px,9.5vw,46px);font-weight:700;letter-spacing:.05em;padding:2px 6px;color:var(--navy);line-height:1.1}
-details{background:var(--deep);border-radius:20px;padding:12px 16px}summary{cursor:pointer;min-height:32px;font-weight:600}li{margin:6px 0}ul{padding-left:20px;margin:8px 0}
-.st{display:grid;grid-template-columns:1.3fr .7fr 1.3fr;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid #35567c}.bars{display:flex;gap:4px;align-items:end;min-height:29px;font-size:15px}.bars u{width:9px;background:var(--peach);border-radius:3px}
+p+p{margin-top:8px}label[for=level]{display:block;margin:12px 0 6px}details{background:var(--deep);border-radius:20px;padding:12px 16px}summary{cursor:pointer;min-height:32px;font-weight:600}li{margin:6px 0}ul{padding-left:20px;margin:8px 0}
+.st{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid #35567c}.bars{display:flex;gap:4px;align-items:end;min-height:29px;font-size:15px}.bars u{width:9px;background:var(--peach);border-radius:3px}
 #sounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin:12px 0}#sounds button{padding:0;font-size:24px}#sounds button,#parts button,.two button{background:#2c4c74;color:var(--cream);box-shadow:none;border-radius:14px}#sounds .has{box-shadow:inset 0 -5px 0 #8fd18a}#sounds [aria-pressed=true],#parts [aria-pressed=true]{background:var(--cream);color:var(--ink)}
 #one{background:#1f3b5e;border-radius:18px;padding:14px;display:grid;gap:12px;margin-bottom:12px}#one[hidden]{display:none}#parts,.two{display:flex;flex-wrap:wrap;gap:8px}.two .rec{background:var(--red);color:#fff}#mic{color:var(--peach)}#mic:empty{display:none}.small{font-size:16px}
 #addform{display:flex;gap:8px;margin-top:8px}#addform button{flex:none}input,select{font:inherit;color:var(--ink);background:var(--cream);border:0;border-radius:14px;min-height:52px;padding:8px 14px;width:100%}
 #own{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#own button,#reset{min-height:44px;background:#2c4c74;color:var(--cream);box-shadow:none;border-radius:14px;overflow-wrap:anywhere}#reset{margin-top:14px}
 .ck{display:flex;align-items:center;gap:12px;min-height:48px}.ck input{width:26px;min-height:26px;accent-color:var(--peach)}
 @keyframes hop{30%{transform:translateY(-20px) rotate(-4deg)}60%{transform:none}80%{transform:translateY(-8px)}}.hop{animation:hop .8s}
-@media(min-width:600px){#menu{grid-template-columns:repeat(3,minmax(0,1fr))}#pick.text{grid-template-columns:repeat(3,minmax(0,1fr))}#pick.text button{font-size:34px}}
+@media(min-width:600px){#eggs{grid-template-columns:repeat(12,minmax(0,1fr))}#menu{grid-template-columns:repeat(3,minmax(0,1fr))}#pick.text{grid-template-columns:repeat(3,minmax(0,1fr))}#pick.text button{font-size:34px}}
 @media(max-width:480px){.word{gap:8px}.tile{font-size:42px;height:76px}#pick em{font-size:54px}}
-@media(prefers-reduced-motion:reduce){.hop,.tile.now{animation:none}.word{transition:none}}
+@media(prefers-reduced-motion:reduce){.hop,.tile.now,#menu .next,.wob .egg,.hatch .egg,.hatch .baby,.won .star{animation:none}.hatch .lid{display:none}.word{transition:none}}
 </style></head><body><main>
 <section id="home">
 <div class="top"><h1>Dinons läsespel</h1><div id="d1"><svg id="dino" viewBox="30 0 380 350" role="img" aria-label="En brun dinosaurie med röda taggar">
@@ -63,23 +71,28 @@ details{background:var(--deep);border-radius:20px;padding:12px 16px}summary{curs
 <path d="M88 156l16 5-10 14zM116 161l16-3-6 15z" fill="#fff6e6"/>
 <path d="M206 206C184 196 164 210 146 208C128 204 124 226 140 234C166 248 200 244 212 226Z" fill="#c62836"/>
 </svg></div></div>
+<section id="path"><h2><span id="lvl"></span><span id="need" role="img"></span></h2><div id="eggs"></div></section>
 <div id="menu"></div>
 <section><h2>Ord jag kan läsa <span id="found"></span></h2><div id="words"></div></section>
 <details id="adult"><summary>För vuxna</summary>
+<h3>Så fungerar nivåerna</h3>
+<p>Varje nivå är ett ägg med några nya ord. Fyra stjärnor kläcker ägget och öppnar nästa nivå. Det femte spelet är frivilligt, så ingen fastnar på ett spel som känns svårt.</p>
+<p>Minst tre rätt på första försöket ger en hel stjärna. Annars blir det en halv, och två halva blir en hel. Efter ett fel kommer alltid en lättare uppgift.</p>
+<label for="level">Känns det för lätt? Öppna fler nivåer</label><select id="level"></select>
 <h3>Så går det</h3><p>Varje stapel är en runda. Högre stapel betyder fler rätt på första försöket.</p><div id="stats"></div>
 <h3>Egna peppord</h3><p>Skriv det ni brukar säga hemma. Orden blandas in när svaret är rätt.</p>
 <form id="addform"><input id="word" maxlength="40" autocomplete="off" aria-label="Eget peppord" placeholder="Till exempel: Heja dig!"><button>Lägg till</button></form><div id="own"></div>
 <h3>Inställningar</h3>
-<label for="level">Svårighet</label><select id="level"><option value="auto">Anpassas efter barnet</option><option value="0">1: korta ord, som sol</option><option value="1">2: fler ljud, som båt</option><option value="2">3: längre ord, som fisk</option><option value="3">4: långa ord, som banan</option></select>
 <label class="ck"><input type="checkbox" id="low"> Små bokstäver</label>
 <label class="ck"><input type="checkbox" id="snd"> Läs upp automatiskt</label>
 <p id="voice"></p>
 <h3>Tips</h3><ul>
-<li>En bra ordning: Första ljudet och Rim, sedan Läs ordet och Bygg ordet, sist Hitta ordet och Böcker.</li>
+<li>Tryck på nivåns ägg för att höra de nya orden innan ni börjar.</li>
+<li>Spelen är ordnade från lättast till svårast. Det som lyser är nästa.</li>
 <li>Dra ihop ljuden tillsammans: ”sss-ooo-lll … sol!”</li>
 <li>Fem till tio minuter räcker. Sluta medan det är roligt.</li>
 <li>Fortsätt läsa högt för barnet. Det ger ord och lust att läsa.</li>
-<li>Går det trögt är det okej. Gå tillbaka till Rim och Första ljudet.</li></ul>
+<li>Går det trögt är det okej. Spela en äldre nivå igen genom att trycka på dess dinounge.</li></ul>
 <h3>Lyssna på bokstavsljuden</h3>
 <p>Tryck på en bokstav. Låter något fel, eller vill ni hellre höra er egen röst? Spela in ljudet själva i webbläsaren på en dator.</p>
 <div id="sounds"></div>
@@ -96,64 +109,100 @@ details{background:var(--deep);border-radius:20px;padding:12px 16px}summary{curs
 <script>{
 const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=l=>l[rnd(0,l.length-1)],mix=l=>l.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const low=w=>w.toLowerCase(),cap=w=>w[0].toUpperCase()+low(w.slice(1)),esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-// Ord på fyra nivåer. Bara ord som låter ungefär som de stavas (inget sj, tj eller stumt h).
+// Tolv nivåer i små steg: tre bokstäver, å ä ö, två konsonanter, två stavelser, dubbelbokstav, långa ord.
+// Bara ord som låter ungefär som de stavas (inget sj, tj eller stumt h).
 const LEVEL=[
- {SOL:'☀️',MUS:'🐭',HUS:'🏠',BIL:'🚗',ROS:'🌹',KO:'🐄',BI:'🐝',VAL:'🐳',IS:'🧊',BOK:'📕'},
- {RÄV:'🦊',FÅR:'🐑',BÅT:'⛵',TÅG:'🚂',LÖV:'🍃',OST:'🧀',ORM:'🐍',ÄGG:'🥚',HAJ:'🦈',APA:'🐒',ÖRA:'👂'},
- {KATT:'🐱',BOLL:'⚽',BUSS:'🚌',FISK:'🐟',GRIS:'🐷',HUND:'🐶',HÄST:'🐴',SKO:'👟',HATT:'🎩',TRÄD:'🌳',STOL:'🪑'},
- {BANAN:'🍌',TOMAT:'🍅',ROBOT:'🤖',RAKET:'🚀',KANIN:'🐰',TIGER:'🐯',GLASS:'🍦',ANKA:'🦆',MÅNE:'🌙',NÄSA:'👃'}];
-const PIC=Object.assign({PIL:'🏹',SÅG:'🪚',SVAN:'🦢',DELFIN:'🐬'},...LEVEL),WORDS=LEVEL.flatMap(o=>Object.keys(o));
+ {SOL:'☀️',MUS:'🐭',IS:'🧊',ROS:'🌹'},
+ {HUS:'🏠',BIL:'🚗',VAL:'🐳',RIS:'🍚'},
+ {KO:'🐄',BI:'🐝',BOK:'📕',BEN:'🦴'},
+ {FÅR:'🐑',BÅT:'⛵',TÅG:'🚂',LÅS:'🔒'},
+ {RÄV:'🦊',LÖV:'🍃',HAJ:'🦈',REN:'🦌'},
+ {OST:'🧀',ORM:'🐍',ARM:'💪',ÄGG:'🥚'},
+ {APA:'🐒',ÖRA:'👂',ÖGA:'👁️',NÄSA:'👃'},
+ {KATT:'🐱',HATT:'🎩',BOLL:'⚽',BUSS:'🚌'},
+ {SKO:'👟',STOL:'🪑',GRIS:'🐷',TRÄD:'🌳'},
+ {HAND:'✋',HUND:'🐶',HÄST:'🐴',FISK:'🐟'},
+ {ANKA:'🦆',MÅNE:'🌙',TIGER:'🐯',GLASS:'🍦'},
+ {BANAN:'🍌',TOMAT:'🍅',KANIN:'🐰',ROBOT:'🤖',RAKET:'🚀'}];
+// Ett tecken per nivå, så att det syns att högst två småsaker ändras åt gången.
+const RULES={
+ first:'233333333333',rhyme:'223333333333',find:'222333333333',read:'222233333333', // antal svar att välja på
+ show:'991100000000',extra:'000001111222', // Bygg ordet: bokstäver som syns från början, och extra bokstäver i högen
+ readTwin:'000000011111',findTwin:'000000001111'}; // 1 = ett av de andra svaren börjar på samma bokstav
+const LAST=LEVEL.length-1,NEED=4; // så många stjärnor av fem kläcker ägget och öppnar nästa nivå
+const NUM=['ett','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva','tolv'];
+const PIC=Object.assign({PIL:'🏹',SÅG:'🪚',SVAN:'🦢',DELFIN:'🐬',TAND:'🦷',PUSS:'💋',PINGVIN:'🐧',KROKODIL:'🐊'},...LEVEL),WORDS=LEVEL.flatMap(o=>Object.keys(o));
 // Språkljud för varje bokstav i ordet (IPA). "-" = hörs ihop med bokstaven före.
-const IPA=Object.fromEntries('SOL s uː l|MUS m ʉː s|HUS h ʉː s|BIL b iː l|ROS r uː s|KO k uː|BI b iː|VAL v ɑː l|IS iː s|BOK b uː k|RÄV r ɛː v|FÅR f oː r|BÅT b oː t|TÅG t oː ɡ|LÖV l øː v|OST ʊ s t|ORM ʊ r m|ÄGG ɛ ɡ -|HAJ h a j|APA ɑː p a|ÖRA øː r a|KATT k a t -|BOLL b ɔ l -|BUSS b ɵ s -|FISK f ɪ s k|GRIS ɡ r iː s|HUND h ɵ n d|HÄST h ɛ s t|SKO s k uː|HATT h a t -|TRÄD t r ɛː d|STOL s t uː l|BANAN b a n ɑː n|TOMAT t ʊ m ɑː t|ROBOT r ɔ b ɔ t|RAKET r a k eː t|KANIN k a n iː n|TIGER t iː ɡ ə r|GLASS ɡ l a s -|ANKA a ŋ k a|MÅNE m oː n ə|NÄSA n ɛː s a'.split('|').map(x=>{const[w,...p]=x.split(' ');return[w,p]}));
-const RHYME=[['HUS','MUS'],['BIL','PIL'],['KO','SKO'],['KATT','HATT'],['SOL','STOL'],['TÅG','SÅG'],['IS','GRIS'],['BANAN','SVAN'],['KANIN','DELFIN']];
+const IPA=Object.fromEntries('SOL s uː l|MUS m ʉː s|HUS h ʉː s|BIL b iː l|ROS r uː s|KO k uː|RIS r iː s|BEN b eː n|LÅS l oː s|REN r eː n|ARM a r m|ÖGA øː ɡ a|HAND h a n d|BI b iː|VAL v ɑː l|IS iː s|BOK b uː k|RÄV r ɛː v|FÅR f oː r|BÅT b oː t|TÅG t oː ɡ|LÖV l øː v|OST ʊ s t|ORM ʊ r m|ÄGG ɛ ɡ -|HAJ h a j|APA ɑː p a|ÖRA øː r a|KATT k a t -|BOLL b ɔ l -|BUSS b ɵ s -|FISK f ɪ s k|GRIS ɡ r iː s|HUND h ɵ n d|HÄST h ɛ s t|SKO s k uː|HATT h a t -|TRÄD t r ɛː d|STOL s t uː l|BANAN b a n ɑː n|TOMAT t ʊ m ɑː t|ROBOT r ɔ b ɔ t|RAKET r a k eː t|KANIN k a n iː n|TIGER t iː ɡ ə r|GLASS ɡ l a s -|ANKA a ŋ k a|MÅNE m oː n ə|NÄSA n ɛː s a'.split('|').map(x=>{const[w,...p]=x.split(' ');return[w,p]}));
+// Nivå 1 har de tre första paren, sedan kommer ett nytt par per nivå.
+const RHYME=[['HUS','MUS'],['SOL','STOL'],['KO','SKO'],['IS','RIS'],['REN','BEN'],['TÅG','SÅG'],['BIL','PIL'],['KATT','HATT'],['HAND','TAND'],['BUSS','PUSS'],['BANAN','SVAN'],['KANIN','DELFIN'],['PINGVIN','DELFIN'],['BIL','KROKODIL']];
 const LETTERS=[...new Set(WORDS.join(''))].sort((a,b)=>a.localeCompare(b,'sv'));
 // Bokstavens olika ljud med ett exempelord var, det vanligaste ljudet först. O ger [['uː','SOL'],['ʊ','OST'],['ɔ','BOLL']].
 const VARIANTS=Object.fromEntries(LETTERS.map(c=>{const m=new Map();for(const w of WORDS)[...w].forEach((x,i)=>{const k=IPA[w][i];if(x===c&&k!=='-'){const e=m.get(k)||[k,w,0];e[2]++;m.set(k,e)}});return[c,[...m.values()].sort((a,b)=>b[0].endsWith('ː')-a[0].endsWith('ː')||b[2]-a[2])]}));
 const SOUNDS=new Set(LETTERS.flatMap(c=>VARIANTS[c].map(v=>v[0]))),soundId=k=>'ljud-'+[...k].map(x=>x.charCodeAt(0)).join('-');
-const BOOKS=[
- {t:'KO',p:'🐄',pages:[['EN KO.','🐄'],['EN SKO.','👟'],['EN KO SER EN SKO.','🐄👀👟'],['EN KO I EN BIL!','🚗🐄']]},
- {t:'MIO',p:'🐭',pages:[['MIO ÄR EN MUS.','🐭'],['MIO SER EN OST.','🐭👀🧀'],['MIO TAR EN BIT.','🐭🧀'],['MIO ÄR GLAD!','🐭❤️']]},
- {t:'BÅT',p:'⛵',pages:[['EN RÄV HAR EN BÅT.','🦊⛵'],['RÄVEN SER EN FISK.','🦊👀🐟'],['HEJ, FISK!','🦊👋🐟'],['FISKEN ÄR I HANS HATT!','🎩🐟']]}];
+const BOOKS=[ // lv = nivån som öppnar boken
+ {lv:0,t:'KO',p:'🐄',pages:[['EN KO.','🐄'],['EN SKO.','👟'],['EN KO SER EN SKO.','🐄👀👟'],['EN KO I EN BIL!','🚗🐄']]},
+ {lv:3,t:'MIO',p:'🐭',pages:[['MIO ÄR EN MUS.','🐭'],['MIO SER EN OST.','🐭👀🧀'],['MIO TAR EN BIT.','🐭🧀'],['MIO ÄR GLAD!','🐭❤️']]},
+ {lv:7,t:'BÅT',p:'⛵',pages:[['EN RÄV HAR EN BÅT.','🦊⛵'],['RÄVEN SER EN FISK.','🦊👀🐟'],['HEJ, FISK!','🦊👋🐟'],['FISKEN ÄR I HANS HATT!','🎩🐟']]}];
 const PRAISE={ // alla finns inspelade i ljud.js; nya rader läses av enhetens egen röst
  good:['Bra!','Ja, precis!','Toppen!','Du kan!','Fint!','Jättebra!','Superbra!','Bra gjort!','Det klarade du!'],
  first:['Vad bra du lyssnar!','Du lyssnade bra!'],rhyme:['Vad bra du lyssnar!','Du lyssnade bra!'],read:['Du läser jättebra!','Du kan läsa!','Vad bra du läser!'],build:['Du kan skriva!','Vad bra du skriver!'],find:['Du hittade det!','Du kan läsa!'],
  again:['Du försökte igen. Bra!','Du gav inte upp!','Där satt den!','Du tittade noga!','Du tänkte efter!','Bra kämpat!'],
  end:['Du jobbade hela vägen!','Vad du kämpade!','Fem klara! Heja dig!','Nu är jag stolt!'],
  book:['Nu har du läst en hel bok!']};
-const pool=l=>Object.keys({...(LEVEL[l-1]||{}),...LEVEL[l]});
-const others=(l,ok)=>mix(pool(l).filter(ok)).slice(0,2);
+const known=n=>LEVEL.slice(0,n+1).flatMap(o=>Object.keys(o)),rule=(k,n)=>+RULES[k][n]; // known = alla ord till och med en nivå
+// k svar varav ett är rätt. z = lättare uppgift, som alltid kommer efter ett fel.
+const opts=(g,n,z)=>z?2:rule(g,n);
+const others=(w,n,k,ok=x=>x[0]!==w[0],twin=0)=>{const l=mix(known(n).filter(x=>x!==w)),t=twin&&l.find(x=>x[0]===w[0]);return[...(t?[t]:[]),...l.filter(ok)].slice(0,k-1)};
 const names=q=>q.pick.map(low).join(', ');
 // ask ger [text i pratbubblan, text som läses upp]. Texten avslöjar aldrig ordet som ska läsas.
 const G={
- first:{t:'Första ljudet',pic:'S <em>☀️</em>',make:(l,w)=>({w,pick:mix([w,...others(l,x=>x[0]!==w[0])])}),ask:q=>[`Vad börjar på ${q.w[0]}?`,`Vad börjar på ${q.w[0]}? ${cap(names(q))}.`],yes:q=>`${cap(q.w)} börjar på ${q.w[0]}!`,art:q=>tiles(q.w[0]),face:pic},
- rhyme:{t:'Rim',pic:'<em>🏠🐭</em>',make:(l,w)=>{const p=RHYME[rnd(0,l?RHYME.length-1:4)],f=rnd(0,1),a=p[f],b=p[1-f];return{w:a,v:b,pick:mix([b,...mix([...pool(0),...pool(1)].filter((x,i,A)=>A.indexOf(x)===i&&x.slice(-1)!==a.slice(-1))).slice(0,2)])}},ask:q=>[`Vad rimmar på ${low(q.w)}? ${cap(names(q))}.`],yes:q=>`${cap(q.w)}, ${low(q.v)}!`,art:(q,ok)=>pic(q.w)+(ok?pic(q.v):''),face:pic},
- read:{t:'Läs ordet',pic:'S O L',make:(l,w)=>({w,pick:mix([w,...others(l,x=>x!==w)])}),ask:(q,s)=>s.at<q.w.length?['Tryck och lyssna!']:['Vad står det?'],yes:q=>`Det står ${low(q.w)}!`,art:(q,ok,s)=>(ok?pic(q.w):'')+tiles(q.w,s.at),face:pic},
- build:{t:'Bygg ordet',pic:'S _ L',make:(l,w)=>({w,bag:mix([...w,...(l>1?[one(LETTERS.filter(x=>!w.includes(x)))]:[])].map((c,i)=>c+i))}),ask:q=>['Kan du skriva?',`Kan du skriva ${low(q.w)}?`],yes:q=>`Det står ${low(q.w)}!`},
- find:{t:'Hitta ordet',pic:'<em>🚗</em> BIL',make:(l,w)=>({w,pick:mix([w,...(l>1?mix(pool(l).filter(x=>x!==w)).sort((a,b)=>(b[0]===w[0])-(a[0]===w[0])).slice(0,2):others(l,x=>x[0]!==w[0]))])}),ask:q=>['Kan du hitta?',`Kan du hitta ${low(q.w)}?`],yes:q=>`Det står ${low(q.w)}!`,art:q=>pic(q.w),face:x=>txt(x)},
+ first:{t:'Första ljudet',pic:'S <em>☀️</em>',make:(w,n,z)=>({w,pick:mix([w,...others(w,n,opts('first',n,z))])}),ask:q=>[`Vad börjar på ${q.w[0]}?`,`Vad börjar på ${q.w[0]}? ${cap(names(q))}.`],yes:q=>`${cap(q.w)} börjar på ${q.w[0]}!`,art:q=>tiles(q.w[0]),face:pic},
+ rhyme:{t:'Rim',pic:'<em>🏠🐭</em>',make:([a,b],n,z)=>({w:a,v:b,pick:mix([b,...others(b,Math.max(n,2),opts('rhyme',n,z),x=>x!==a&&x.slice(-1)!==a.slice(-1))])}),ask:q=>[`Vad rimmar på ${low(q.w)}? ${cap(names(q))}.`],yes:q=>`${cap(q.w)}, ${low(q.v)}!`,art:(q,ok)=>pic(q.w)+(ok?pic(q.v):''),face:pic},
+ read:{t:'Läs ordet',pic:'S O L',make:(w,n,z)=>({w,pick:mix([w,...others(w,n,opts('read',n,z),undefined,!z&&rule('readTwin',n))])}),ask:(q,s)=>s.at<q.w.length?['Tryck och lyssna!']:['Vad står det?'],yes:q=>`Det står ${low(q.w)}!`,art:(q,ok,s)=>(ok?pic(q.w):'')+tiles(q.w,s.at),face:pic},
+ build:{t:'Bygg ordet',pic:'S _ L',make:(w,n,z)=>({w,show:z?Math.max(1,rule('show',n)):rule('show',n),bag:mix([...w,...mix([...new Set(known(n).join(''))].filter(x=>!w.includes(x))).slice(0,z?0:rule('extra',n))]).map((c,i)=>c+i)}),ask:q=>['Kan du skriva?',`Kan du skriva ${low(q.w)}?`],yes:q=>`Det står ${low(q.w)}!`},
+ find:{t:'Hitta ordet',pic:'<em>🚗</em> BIL',make:(w,n,z)=>({w,pick:mix([w,...others(w,n,opts('find',n,z),undefined,!z&&rule('findTwin',n))])}),ask:q=>['Kan du hitta?',`Kan du hitta ${low(q.w)}?`],yes:q=>`Det står ${low(q.w)}!`,art:q=>pic(q.w),face:x=>txt(x)},
  book:{t:'Böcker',pic:'<em>📖</em>'}
 };
 const KEYS=Object.keys(G),LEARN=KEYS.slice(0,5);
 const ARROW='<svg viewBox="0 0 32 32" fill="none" stroke="#14253b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16h21M17 6l10 10-10 10"/></svg>',
  EYE='<svg viewBox="0 0 32 32" fill="none" stroke="#14253b" stroke-width="3"><path d="M2 16q14-20 28 0q-14 20-28 0z"/><circle cx="16" cy="16" r="5" fill="#14253b"/></svg>';
+const FULL='M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z',HALF='M12 1.8v16.1l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z';
+const star=v=>`<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="${FULL}" fill="#d9cdb2"/>${v?`<path d="${v>1?FULL:HALF}" fill="#f5b52e"/>`:''}</svg>`;
+const BABY=['#8fd18a','#f2a65a','#7cc4f0','#f08ab8','#f4d35e','#b79bea','#5cc8b0','#ff8a70','#b8d94e','#9fb4ff','#e0a878','#ff9ecb'];
+const CRACKS=['M17 24l6 5-4 6 7 5','M47 22l-6 6 5 6-7 5','M25 9l5 7 5-5 4 7'];
+// st = 'done' (kläckt), 'open' (k sprickor) eller 'shut' (sover, k = 1 visar hänglåset på nästa ägg). Prickarna har samma färg som ungen i ägget.
+function egg(i,st,k=0){
+  const c=BABY[i],n=`<text x="32" y="60" text-anchor="middle" font-size="21" font-weight="700" fill="${st==='shut'?'#9db4cf':'#14253b'}">${i+1}</text>`,dots=o=>`<g fill="${c}" opacity="${o}"><circle cx="19" cy="37" r="5"/><circle cx="46" cy="40" r="6"/><circle cx="33" cy="20" r="4.5"/></g>`,all='M32 4C47 4 58 26 58 44A26 26 0 0 1 6 44C6 26 17 4 32 4Z';
+  return `<svg class="egg" viewBox="0 0 64 74" aria-hidden="true">${st==='done'
+    ?`<g class="baby"><path d="M40 9l9-6-1 11zM48 18l11-3-6 10zM50 29l11 1-9 8z" fill="#c62836"/><path d="M13 52V28C13 15 21 7 32 7s19 8 19 21v24z" fill="${c}"/><g fill="#fff"><circle cx="25" cy="25" r="6.5"/><circle cx="40" cy="25" r="6.5"/></g><g fill="#14253b"><circle cx="26" cy="26" r="3.4"/><circle cx="39" cy="26" r="3.4"/></g><path d="M25 36q7 6 14 0" fill="none" stroke="#14253b" stroke-width="2.6" stroke-linecap="round"/></g><path d="M6 44l8-5 8 7 10-8 10 8 8-7 8 5A26 26 0 0 1 6 44Z" fill="#fff6e6"/><g class="lid"><path d="M6 44C6 26 17 4 32 4S58 26 58 44l-8-5-8 7-10-8-10 8-8-7Z" fill="#fff6e6"/><g fill="${c}"><circle cx="19" cy="33" r="5"/><circle cx="33" cy="20" r="4.5"/></g></g>${n}`
+    :st==='open'?`<path d="${all}" fill="#fff6e6"/>${dots(1)}<g fill="none" stroke="#7a4d2b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${CRACKS.slice(0,k).map(d=>`<path d="${d}"/>`).join('')}</g>${n}`
+    :`<path d="${all}" fill="#2c4c74"/>${dots(.45)}${n}${k?'<path d="M47 58v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#ffd9b0" stroke-width="3"/><rect x="43" y="57" width="18" height="14" rx="3.5" fill="#ffd9b0"/>':''}`}</svg>`;
+}
 const txt=w=>P.set.low?low(w):w;
 function pic(w){return `<em>${PIC[w]}</em>`}
 function tiles(w,at=0){return `<div class="word ${at>=w.length?'tight':''}">${[...w].map((c,i)=>`<button class="tile ${i<at?'done':i===at?'now':''}" data-t="${i}" aria-label="Bokstaven ${c}">${txt(c)}</button>`).join('')}</div>`}
 
-let s={v1:1,g:'',n:0,q:null,no:[],at:0,ok:false,hint:false,end:false,msg:'',sound:'',first:0,got:[],book:-1,page:0,last:''};
+let s={v2:1,lv:-1,run:0,hatch:false,g:'',n:0,q:null,no:[],at:0,ok:false,hint:false,end:false,msg:'',sound:'',first:0,got:[],news:0,seen:{},book:-1,page:0,last:''}; // lv = vald nivå (-1 = den högsta öppna), run = nivån som spelas
 
-/* ---- Framsteg: g=per spel (l nivå, r rundor, up, h historik, miss), words=ord lästa rätt på första försöket ---- */
-const blank=()=>({era:0,g:Object.fromEntries(KEYS.map(k=>[k,{l:0,r:0,up:0,h:[],miss:[]}])),words:{},set:{t:0,lv:'auto',snd:true,low:false,own:[]}});
+/* ---- Framsteg: lv = högsta nivå som låsts upp, star[nivå][spel] = 1 halv eller 2 hel stjärna, g = per spel (r rundor, h historik, miss), words = ord lästa rätt på första försöket ---- */
+const blank=()=>({era:0,lv:0,star:{},all:false,g:Object.fromEntries(KEYS.map(k=>[k,{r:0,h:[],miss:[]}])),words:{},set:{t:0,from:0,snd:true,low:false,own:[]}});
+const OLD_LV=[0,3,7,10]; // före nivåerna fanns fyra dolda svårigheter: de motsvarar nivå 1, 4, 8 och 11
 function tidy(d){
-  const b=blank();if(!d||typeof d!=='object')return b;const int=(x,a,z,f)=>Number.isInteger(x)&&x>=a&&x<=z?x:f,arr=x=>Array.isArray(x)?x:[];
+  const b=blank();if(!d||typeof d!=='object')return b;const int=(x,a,z,f)=>Number.isInteger(x)&&x>=a&&x<=z?x:f,arr=x=>Array.isArray(x)?x:[],old=d.lv===undefined;
   b.era=+d.era||0;
-  for(const k of KEYS){const x=d.g?.[k];if(x)b.g[k]={l:int(x.l,0,3,0),r:int(x.r,0,1e6,0),up:int(x.up,0,9,0),h:arr(x.h).filter(n=>int(n,0,5,-1)>=0).slice(-10),miss:arr(x.miss).filter(w=>WORDS.includes(w)).slice(-5)}}
+  b.lv=old?OLD_LV[Math.min(...LEARN.map(k=>int(d.g?.[k]?.l,0,3,0)))]:int(d.lv,0,LAST,0);
+  b.all=old?d.g?.book?.r>0:d.all===true; // den som redan hade alla böcker får behålla dem
+  for(let n=0;n<=LAST;n++)for(const k of LEARN){const v=int(d.star?.[n]?.[k],1,2,0);if(v)(b.star[n]=b.star[n]||{})[k]=v}
+  for(const k of KEYS){const x=d.g?.[k];if(x)b.g[k]={r:int(x.r,0,1e6,0),h:arr(x.h).filter(n=>int(n,0,5,-1)>=0).slice(-10),miss:arr(x.miss).filter(w=>WORDS.includes(w)).slice(-5)}}
   for(const w of WORDS){const n=int(d.words?.[w],1,1e6,0);if(n)b.words[w]=n}
-  const o=d.set||{};b.set={t:+o.t||0,lv:['auto','0','1','2','3'].includes(o.lv)?o.lv:'auto',snd:o.snd!==false,low:o.low===true,own:arr(o.own).filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,12)};
+  const o=d.set||{};b.set={t:+o.t||0,from:old?OLD_LV[+o.lv]||0:int(o.from,0,LAST,0),snd:o.snd!==false,low:o.low===true,own:arr(o.own).filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,12)};
   return b;
 }
 function merge(a,b){
   if(a.era!==b.era)return a.era>b.era?a:b;
-  const o=blank();o.era=a.era;for(const k of KEYS)o.g[k]=b.g[k].r>a.g[k].r?b.g[k]:a.g[k];
+  const o=blank();o.era=a.era;o.lv=Math.max(a.lv,b.lv);o.all=a.all||b.all;for(const k of KEYS)o.g[k]=b.g[k].r>a.g[k].r?b.g[k]:a.g[k];
+  for(let n=0;n<=LAST;n++)for(const k of LEARN){const v=Math.max(a.star[n]?.[k]||0,b.star[n]?.[k]||0);if(v)(o.star[n]=o.star[n]||{})[k]=v}
   for(const w of new Set([...Object.keys(a.words),...Object.keys(b.words)]))o.words[w]=Math.max(a.words[w]||0,b.words[w]||0);
   o.set=b.set.t>a.set.t?b.set:a.set;return o;
 }
@@ -161,6 +210,8 @@ let P=blank(),mine=null,busy=false,again=false;
 const local=()=>{try{localStorage.setItem('dinolas',JSON.stringify(P))}catch{}};
 try{P=tidy(JSON.parse(localStorage.getItem('dinolas')))}catch{}
 function keep(){local();sync()}
+const top=()=>Math.max(P.lv,P.set.from),lvl=()=>s.lv<0?top():s.lv; // set.from = nivåer som en vuxen har öppnat
+const stars=n=>LEARN.filter(k=>P.star[n]?.[k]>1).length,state=n=>stars(n)>=NEED?'done':n<=top()?'open':'shut',shut=b=>b.lv>top()&&!P.all;
 async function sync(write=true){
   if(!mine)return;if(busy){again=true;return}busy=true;
   try{
@@ -256,14 +307,29 @@ function drawSounds(){
 }
 
 /* ---- Spelet ---- */
-const step=()=>P.set.lv==='auto'?P.g[s.g].l:+P.set.lv;
 const prompt=()=>say(...G[s.g].ask(s.q,s));
+// En runda börjar med något känt, sedan kommer högst tre uppgifter med nivåns nya ord, de minst övade först.
+// Efter ett fel (s.hint) kommer alltid något lättare: ett känt ord och bara två svar.
 function fresh(){
-  const l=step(),old=s.q?.w,ws=pool(l),miss=P.g[s.g].miss.filter(w=>w!==old&&ws.includes(w));let q,k=0;
-  do{const w=old&&miss.length&&Math.random()<.35?one(miss):one(ws.filter(x=>k>9||!s.got.includes(x)));q=G[s.g].make(l,w)}while(q.w===old&&++k<20);
-  s.q=q;s.no=[];s.at=0;s.ok=s.hint=false;prompt();
+  const n=s.run,g=s.g,z=s.hint,neu=!z&&s.n>0&&s.news<3,last=s.q?.w,id=x=>Array.isArray(x)?x[0]:x;let a,b; // a = helst härifrån, b = annars härifrån
+  if(g==='rhyme'){const both=p=>p.flatMap(([x,y])=>[[x,y],[y,x]]),all=RHYME.slice(0,n+3);b=both(n&&!neu?all.slice(0,-1):all);a=n&&neu?both(all.slice(-2)):b}
+  else{
+    const now=Object.keys(LEVEL[n]),old=n?known(n-1):now,miss=P.g[g].miss.filter(w=>known(n).includes(w));
+    b=neu?now:old;a=neu&&Math.random()<.25?miss:z?old.filter(w=>P.words[w]):b;
+  }
+  const other=x=>id(x)!==last,unused=x=>other(x)&&!s.got.includes(id(x)),key=x=>(g==='rhyme'?'rim ':'')+id(x),seen=x=>(P.words[key(x)]||0)+(s.seen[key(x)]||0), // ett ord som bara hörts i ett rim räknas inte som övat
+    few=l=>{const m=Math.min(...l.map(seen));return neu?l.filter(x=>seen(x)===m):l},
+    x=one([few(a.filter(unused)),few(b.filter(unused)),b.filter(other)].find(l=>l.length));
+  s.seen[key(x)]=(s.seen[key(x)]||0)+1;if(neu)s.news++;
+  s.q=G[g].make(x,n,z);s.no=[];s.at=0;s.ok=s.hint=false;prompt();
 }
-function open(g){Object.assign(s,{g,n:0,first:0,end:false,q:null,got:[],book:-1,page:0,ok:false});if(g==='book')say('Vilken bok vill du läsa?');else fresh();draw();scrollTo(0,0)}
+function open(g){Object.assign(s,{g,run:lvl(),n:0,first:0,end:false,hatch:false,hint:false,q:null,got:[],news:0,book:-1,page:0,ok:false});if(g==='book')say('Vilken bok vill du läsa?');else fresh();draw();scrollTo(0,0)}
+// Nivåns ord visas och läses upp innan spelen börjar, så att inget är helt nytt
+function intro(n,isNew){
+  const w=Object.keys(LEVEL[n]),b=isNew&&!P.all&&BOOKS.find(b=>b.lv===n&&n),t=`${isNew?'Nu öppnas nivå':'Nivå'} ${n+1}!${b?' Du fick en ny bok!':''}`;
+  Object.assign(s,{g:'intro',lv:n<top()?n:-1,run:n,end:false,hatch:false,ok:false,gift:b?b.t:''});
+  say(t,t.replace(n+1,NUM[n]).replace('! Du','!|Du')+`|${cap(w.map(low).join(', '))}.`);draw();scrollTo(0,0);
+}
 function good(){
   const p=P.g[s.g],w=s.q.w,clean=!s.hint;s.ok=true;s.n++;s.got.push(w);p.miss=p.miss.filter(x=>x!==w);
   if(clean){s.first++;if(['read','build','find'].includes(s.g))P.words[w]=(P.words[w]||0)+1}else if(WORDS.includes(w))p.miss=[...p.miss,w].slice(-5);
@@ -274,8 +340,15 @@ function finish(){
   if(s.g==='book')say(cheer('book'));
   else{
     p.h=[...p.h,s.first].slice(-10);
-    if(P.set.lv==='auto'){p.up=s.first>=4?p.up+1:0;if(p.up>=2){p.up=0;p.l=Math.min(3,p.l+1)}else if(s.first<=1)p.l=Math.max(0,p.l-1)}
-    say(cheer('end'));
+    // Minst tre rätt på första försöket ger en hel stjärna. Annars en halv, och två halva blir en hel: ingen runda är förgäves.
+    const n=s.run,k=s.g,was=P.star[n]?.[k]||0,before=stars(n),now=Math.min(2,was+(s.first>2?2:1)),pep=cheer('end');
+    P.star[n]={...P.star[n],[k]:now};s.won=now;
+    if(before<NEED&&stars(n)>=NEED){
+      s.hatch=true;P.lv=Math.max(P.lv,Math.min(LAST,n+1));
+      if(n===LAST)say('Ägget kläcks! Du har klarat alla nivåer!');else say(`Ägget kläcks! Du klarade nivå ${n+1}!`,`Ägget kläcks!|Du klarade nivå ${NUM[n]}!`);
+    }else if(was>1)say(pep);
+    else if(now>1)say(pep+' Du klarade spelet!',pep+'|Du klarade spelet!');
+    else say('Du är halvvägs! En gång till!');
   }
   hop();keep();
 }
@@ -288,25 +361,32 @@ function letter(k){ // Bygg ordet
   else{s.q.used=[...(s.q.used||[]),k];s.no=[];s.at++;if(s.at===w.length)good();else sound(w,s.at-1)}
   draw();
 }
+const put=(i,h)=>{const e=$(i);if(e.was!==h){e.was=h;e.innerHTML=h}}; // ritar bara om det som ändrats, så att inget tryck går förlorat när framstegen sparas
 function drawHome(){
   const n=Object.keys(P.words).length;$('found').textContent=`${n} av ${WORDS.length}`;
-  $('words').innerHTML=WORDS.filter(w=>P.words[w]).map(w=>`<button data-w="${w}">${pic(w)}${txt(w)}</button>`).join('')||'<p>Här samlas orden du läser.</p>';
-  $('stats').innerHTML=LEARN.map(k=>{const p=P.g[k];return `<div class="st"><b>${G[k].t}</b><span>Nivå ${p.l+1}</span><span class="bars" role="img" aria-label="Rätt på första försöket: ${p.h.join(', ')||'inga rundor än'}">${p.h.map(x=>`<u style="height:${4+x*5}px"></u>`).join('')||'Inte spelat än'}</span></div>`}).join('');
-  $('level').value=P.set.lv;$('snd').checked=P.set.snd;$('low').checked=P.set.low;drawSounds();
+  const lv=lvl(),got=stars(lv),next=got<NEED&&LEARN.find(k=>!(P.star[lv]?.[k]>1));
+  $('lvl').textContent=`Nivå ${lv+1}`;$('need').innerHTML=Array.from({length:NEED},(_,i)=>star(i<got?2:0)).join('');$('need').setAttribute('aria-label',`${Math.min(got,NEED)} av ${NEED} stjärnor`);
+  put('eggs',LEVEL.map((_,i)=>`<button data-l="${i}" class="${state(i)}" ${i===lv?'aria-current="true"':''} aria-label="Nivå ${i+1}, ${{done:'klar',open:'öppen',shut:'låst'}[state(i)]}">${egg(i,state(i),i>top()?+(i===top()+1):stars(i))}</button>`).join(''));
+  put('menu',KEYS.map(k=>`<button data-g="${k}" class="${k===next?'next':''}"><span>${G[k].pic}</span>${G[k].t}${k==='book'?'':`<i class="mark">${star(P.star[lv]?.[k]||0)}</i>`}</button>`).join(''));
+  put('words',WORDS.filter(w=>P.words[w]).map(w=>`<button data-w="${w}">${pic(w)}${txt(w)}</button>`).join('')||'<p>Här samlas orden du läser.</p>');
+  $('stats').innerHTML=LEARN.map(k=>{const p=P.g[k];return `<div class="st"><b>${G[k].t}</b><span class="bars" role="img" aria-label="Rätt på första försöket: ${p.h.join(', ')||'inga rundor än'}">${p.h.map(x=>`<u style="height:${4+x*5}px"></u>`).join('')||'Inte spelat än'}</span></div>`}).join('');
+  $('level').value=P.set.from;$('snd').checked=P.set.snd;$('low').checked=P.set.low;drawSounds();
   $('own').innerHTML=P.set.own.map((t,i)=>`<button data-i="${i}" aria-label="Ta bort ${esc(t)}">${esc(t)} &nbsp;×</button>`).join('');
 }
 function draw(){
   const home=!s.g,q=s.q;$('home').hidden=!home;$('play').hidden=home;$(home?'d1':'d2').append($('dino'));
   if(home)return drawHome();
-  const B=$('board'),K=$('pick'),g=G[s.g],book=s.g==='book',build=s.g==='build';
-  $('say').textContent=s.msg;$('prog').hidden=book;
+  const B=$('board'),K=$('pick'),g=G[s.g],book=s.g==='book',build=s.g==='build',hello=s.g==='intro';
+  $('say').textContent=s.msg;$('prog').hidden=book||hello;
   $('prog').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<s.n?'on':''}"></i>`).join('');$('prog').setAttribute('aria-label',`${s.n} av 5`);
-  B.className='';K.className='';K.innerHTML='';let go=s.ok||s.end?ARROW:'';
-  if(s.end)B.innerHTML=book?`<em class="big">${BOOKS[s.book].p}</em>`:`<div class="cards">${[...new Set(s.got)].map(w=>`<div>${pic(w)}${txt(w)}</div>`).join('')}</div>`;
-  else if(book&&s.book<0){B.className='shelf';B.innerHTML=BOOKS.map((b,i)=>`<button data-b="${i}"><em>${b.p}</em>${txt(b.t)}</button>`).join('')}
+  B.className='';K.className='';K.innerHTML='';let go=s.ok||s.end||hello?ARROW:'';
+  if(hello)B.innerHTML=`<div class="cards hi">${Object.keys(LEVEL[s.run]).map(w=>`<button data-r="${low(w)}">${pic(w)}${txt(w)}</button>`).join('')}${s.gift?`<div><em>📖</em>${txt(s.gift)}</div>`:''}</div>`;
+  else if(s.hatch){B.className='hatch';B.innerHTML=egg(s.run,'done')}
+  else if(s.end)B.innerHTML=book?`<em class="big">${BOOKS[s.book].p}</em>`:`<div class="won">${star(s.won)}</div><div class="cards">${[...new Set(s.got)].map(w=>`<div>${pic(w)}${txt(w)}</div>`).join('')}</div>`;
+  else if(book&&s.book<0){B.className='shelf';B.innerHTML=BOOKS.map((b,i)=>`<button data-b="${i}" class="${shut(b)?'shut':''}" ${shut(b)?`aria-label="${b.t}, öppnas på nivå ${b.lv+1}"`:''}><em>${b.p}</em>${shut(b)?`<small>Nivå ${b.lv+1}</small>`:txt(b.t)}</button>`).join('')}
   else if(book){const[t,p]=BOOKS[s.book].pages[s.page];B.innerHTML=`<em class="scene">${s.ok?p:''}</em><div class="line">${t.split(' ').map(w=>`<button data-r="${low(w.replace(/[.,!?]/g,''))}">${txt(w)}</button>`).join('')}</div>`;go=s.ok?ARROW:EYE}
   else if(build){
-    B.innerHTML=pic(q.w)+`<div class="word ${s.ok?'tight':''}">${[...q.w].map((c,i)=>`<span class="tile ${i<s.at?'done':'slot'}">${i<s.at||s.hint&&i===s.at?txt(c):''}</span>`).join('')}</div>`;
+    B.innerHTML=pic(q.w)+`<div class="word ${s.ok?'tight':''}">${[...q.w].map((c,i)=>`<span class="tile ${i<s.at?'done':'slot'}">${i<s.at||i<q.show||s.hint&&i===s.at?txt(c):''}</span>`).join('')}</div>`;
     if(!s.ok)K.innerHTML=q.bag.map(k=>`<button class="tile" data-k="${k}" ${q.used?.includes(k)?'style="visibility:hidden"':''} ${s.no.includes(k)?'data-no':''} aria-label="Bokstaven ${k[0]}">${txt(k[0])}</button>`).join('');K.className='bag';
   }else{
     B.innerHTML=g.art(q,s.ok,s);
@@ -316,12 +396,13 @@ function draw(){
   K.hidden=!K.innerHTML;$('go').hidden=!go;$('go').innerHTML=go;$('go').setAttribute('aria-label',go===EYE?'Visa bilden':'Nästa');
 }
 const tap=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b)f(b)};
-$('menu').innerHTML=KEYS.map(k=>`<button data-g="${k}"><span>${G[k].pic}</span>${G[k].t}</button>`).join('');
 tap('menu',b=>open(b.dataset.g));
+tap('eggs',b=>{const n=+b.dataset.l;if(state(n)!=='shut')return intro(n);b.classList.remove('wob');b.getBoundingClientRect();b.classList.add('wob');talk('Ägget sover än!')});
 tap('words',b=>talk(low(b.dataset.w)));
 tap('pick',b=>b.dataset.k?letter(b.dataset.k):answer(b.dataset.v));
 tap('board',b=>{const d=b.dataset;
-  if(d.b){s.book=+d.b;s.page=0;s.ok=false;say('Läs. Titta sen!')}
+  if(d.b&&shut(BOOKS[d.b])){s.msg=s.sound='Boken sover än!';talk(s.sound)}
+  else if(d.b){s.book=+d.b;s.page=0;s.ok=false;say('Läs. Titta sen!')}
   else if(d.r)return talk(d.r);
   else if(d.t){const i=+d.t,w=s.q.w;
     if(s.g==='read'&&!s.ok&&i===s.at){s.at+=IPA[w][i+1]==='-'?2:1;if(s.at===w.length)s.msg=s.sound=G.read.ask(s.q,s)[0];sound(w,i)}
@@ -330,7 +411,9 @@ tap('board',b=>{const d=b.dataset;
 $('back').onclick=()=>{s.g='';hush();draw()};
 $('talk').onclick=()=>{if(s.g==='read'&&!s.ok&&s.at>=s.q.w.length)phones(s.q.w);else talk(s.sound)};
 $('go').onclick=()=>{
-  if(s.end){s.g='';s.end=false}
+  if(s.g==='intro')s.g='';
+  else if(s.hatch&&s.run<LAST)return intro(s.run+1,true);
+  else if(s.end){s.g='';s.end=s.hatch=false}
   else if(s.g==='book'){
     if(!s.ok){s.ok=true;say(s.msg,low(BOOKS[s.book].pages[s.page][0]))}
     else if(++s.page>=BOOKS[s.book].pages.length)finish();
@@ -339,7 +422,8 @@ $('go').onclick=()=>{
   draw();
 };
 const set=o=>{P.set={...P.set,...o,t:Date.now()};keep();draw()};
-$('level').onchange=e=>set({lv:e.target.value});$('snd').onchange=e=>set({snd:e.target.checked});$('low').onchange=e=>set({low:e.target.checked});
+$('level').innerHTML='<option value="0">Låses upp efter hand</option>'+LEVEL.slice(1).map((o,i)=>`<option value="${i+1}">Öppna till och med nivå ${i+2}: ${Object.keys(o).map(low).join(', ')}</option>`).join('');
+$('level').onchange=e=>{s.lv=-1;set({from:+e.target.value})};$('snd').onchange=e=>set({snd:e.target.checked});$('low').onchange=e=>set({low:e.target.checked});
 $('addform').onsubmit=e=>{e.preventDefault();const t=$('word').value.trim();if(!t)return;$('word').value='';if(P.set.own.length<12&&!P.set.own.includes(t))set({own:[...P.set.own,t]})};
 tap('own',b=>set({own:P.set.own.filter((_,i)=>i!==+b.dataset.i)}));
 tap('sounds',b=>{if(rec)return;chosen=b.dataset.c;part=0;$('mic').textContent='';drawSounds();hear()});
@@ -347,8 +431,8 @@ tap('parts',b=>{if(rec)return;part=+b.dataset.p;$('mic').textContent='';drawSoun
 $('dorec').onclick=record;$('unrec').onclick=unrecord;
 let sure=0;$('reset').onclick=()=>{
   const t='Börja om från början';if(!sure){sure=setTimeout(()=>{sure=0;$('reset').textContent=t},5000);$('reset').textContent='Säker? Tryck igen för att ta bort alla framsteg';return}
-  clearTimeout(sure);sure=0;$('reset').textContent=t;P={...blank(),era:Date.now(),set:P.set};keep();draw()};
+  clearTimeout(sure);sure=0;$('reset').textContent=t;P={...blank(),era:Date.now(),set:{...P.set,from:0,t:Date.now()}};s.lv=-1;keep();draw()};
 if(canTalk)speechSynthesis.onvoiceschanged=voice;voice();
-const start=d=>{if(d?.v1){const{draft,adult,...r}=d;s=r;$('word').value=draft||'';$('adult').open=!!adult}draw();connect()};
+const start=d=>{if(d){const{draft,adult,...r}=d;if(r.v2)s=r;$('word').value=draft||'';$('adult').open=!!adult}draw();connect()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...s,draft:$('word').value,adult:$('adult').open}));hot?.ready?hot.ready(start):start(hot?.data);
 }</script></body></html>
