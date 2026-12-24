@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
 <title>Dinons läsespel</title>
-<meta name="claude:search" content="Swedish learn-to-read games for children who know their letters. A dinosaur guides six short games: first sounds, rhymes, sounding out words, building words, finding words and tiny picture books. An adult can record the letter sounds. Read words are collected as picture cards. Navy, brown and red, large rounded tiles.">
+<meta name="claude:search" content="Swedish learn-to-read games for children who know their letters. A dinosaur guides six short games: first sounds, rhymes, sounding out words, building words, finding words and tiny picture books. It speaks Swedish letter sounds and words, and an adult can record their own. Read words are collected as picture cards. Navy, brown and red, large rounded tiles.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -35,10 +35,10 @@ button:active{transform:translateY(4px);box-shadow:none}button:focus-visible,sum
 #board.shelf{background:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#board.shelf button{display:grid;justify-items:center;align-content:center;gap:10px;min-height:190px;font-size:28px;font-weight:700;color:#fff;background:var(--red);box-shadow:inset 10px 0 0 #96202b,0 5px 0 #6f1620;border-radius:8px 18px 18px 8px}#board.shelf button:nth-child(2){background:#3f7fc4;box-shadow:inset 10px 0 0 #2d619b,0 5px 0 #214a78}#board.shelf button:nth-child(3){background:var(--brown);box-shadow:inset 10px 0 0 #5f3a1f,0 5px 0 #432812}#board.shelf em{font-size:60px}
 #board .scene{min-height:104px;width:100%;text-align:center;font-size:clamp(56px,17vw,88px)}#board .big{font-size:130px}
 .line{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center}.line button{background:none;box-shadow:none;border-bottom:4px solid #d9c7a3;border-radius:0;font-size:clamp(34px,9.5vw,46px);font-weight:700;letter-spacing:.05em;padding:2px 6px;color:var(--navy);line-height:1.1}
-#nudge{background:#2c4c74;color:var(--cream);box-shadow:none;text-align:left}
 details{background:var(--deep);border-radius:20px;padding:12px 16px}summary{cursor:pointer;min-height:32px;font-weight:600}li{margin:6px 0}ul{padding-left:20px;margin:8px 0}
 .st{display:grid;grid-template-columns:1.3fr .7fr 1.3fr;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid #35567c}.bars{display:flex;gap:4px;align-items:end;min-height:29px;font-size:15px}.bars u{width:9px;background:var(--peach);border-radius:3px}
-#sounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin:12px 0}#sounds button{padding:0;font-size:24px;background:#2c4c74;color:var(--cream);box-shadow:none;border-radius:14px}#sounds .has{background:#8fd18a;color:var(--ink)}#sounds .rec{background:var(--red);color:#fff}#mic{min-height:50px;color:var(--peach)}
+#sounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin:12px 0}#sounds button{padding:0;font-size:24px}#sounds button,#parts button,.two button{background:#2c4c74;color:var(--cream);box-shadow:none;border-radius:14px}#sounds .has{box-shadow:inset 0 -5px 0 #8fd18a}#sounds [aria-pressed=true],#parts [aria-pressed=true]{background:var(--cream);color:var(--ink)}
+#one{background:#1f3b5e;border-radius:18px;padding:14px;display:grid;gap:12px;margin-bottom:12px}#one[hidden]{display:none}#parts,.two{display:flex;flex-wrap:wrap;gap:8px}.two .rec{background:var(--red);color:#fff}#mic{color:var(--peach)}#mic:empty{display:none}.small{font-size:16px}
 #addform{display:flex;gap:8px;margin-top:8px}#addform button{flex:none}input,select{font:inherit;color:var(--ink);background:var(--cream);border:0;border-radius:14px;min-height:52px;padding:8px 14px;width:100%}
 #own{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#own button,#reset{min-height:44px;background:#2c4c74;color:var(--cream);box-shadow:none;border-radius:14px;overflow-wrap:anywhere}#reset{margin-top:14px}
 .ck{display:flex;align-items:center;gap:12px;min-height:48px}.ck input{width:26px;min-height:26px;accent-color:var(--peach)}
@@ -63,14 +63,9 @@ details{background:var(--deep);border-radius:20px;padding:12px 16px}summary{curs
 <path d="M88 156l16 5-10 14zM116 161l16-3-6 15z" fill="#fff6e6"/>
 <path d="M206 206C184 196 164 210 146 208C128 204 124 226 140 234C166 248 200 244 212 226Z" fill="#c62836"/>
 </svg></div></div>
-<button id="nudge">För vuxna: spela in bokstavsljuden först. Det tar några minuter och gör spelet mycket bättre.</button>
 <div id="menu"></div>
 <section><h2>Ord jag kan läsa <span id="found"></span></h2><div id="words"></div></section>
 <details id="adult"><summary>För vuxna</summary>
-<h3 id="rec">Spela in bokstavsljuden</h3>
-<p>Datorröster säger ”ess”, men för att läsa behöver barnet höra ”sss”. Tryck på en bokstav och säg ljudet inom två sekunder.</p>
-<ul><li>Håll ut: sss, mmm, lll, rrr, nnn, fff, vvv.</li><li>Säg kort, utan ”e” efteråt: t, k, p, b, d, g, h.</li><li>Vokaler: håll ut dem, aaa, ooo, iii.</li></ul>
-<div id="sounds"></div><p id="nsnd"></p><p id="mic" aria-live="polite">Gröna bokstäver är klara. Tills ett ljud är inspelat säger barnet det själv.</p>
 <h3>Så går det</h3><p>Varje stapel är en runda. Högre stapel betyder fler rätt på första försöket.</p><div id="stats"></div>
 <h3>Egna peppord</h3><p>Skriv det ni brukar säga hemma. Orden blandas in när svaret är rätt.</p>
 <form id="addform"><input id="word" maxlength="40" autocomplete="off" aria-label="Eget peppord" placeholder="Till exempel: Heja dig!"><button>Lägg till</button></form><div id="own"></div>
@@ -85,6 +80,12 @@ details{background:var(--deep);border-radius:20px;padding:12px 16px}summary{curs
 <li>Fem till tio minuter räcker. Sluta medan det är roligt.</li>
 <li>Fortsätt läsa högt för barnet. Det ger ord och lust att läsa.</li>
 <li>Går det trögt är det okej. Gå tillbaka till Rim och Första ljudet.</li></ul>
+<h3>Lyssna på bokstavsljuden</h3>
+<p>Tryck på en bokstav. Låter något fel, eller vill ni hellre höra er egen röst? Spela in ljudet själva i webbläsaren på en dator.</p>
+<div id="sounds"></div>
+<div id="one" hidden><div id="parts"></div><div class="two"><button id="dorec">Spela in eget ljud</button><button id="unrec">Ta bort inspelningen</button></div>
+<p id="mic" aria-live="polite"></p><p class="small">Säg ljudet, inte bokstavens namn: ”sss”, inte ”ess”. Säg t, k, p, b, d, g och h kort.</p></div>
+<p>Rösten är datorgjord, av öppna svenska inspelningar (NST och KBLab, CC0).</p>
 <p id="saved">Framstegen sparas på den här enheten.</p><button id="reset">Börja om från början</button></details>
 </section>
 <section id="play" hidden>
@@ -101,29 +102,34 @@ const LEVEL=[
  {RÄV:'🦊',FÅR:'🐑',BÅT:'⛵',TÅG:'🚂',LÖV:'🍃',OST:'🧀',ORM:'🐍',ÄGG:'🥚',HAJ:'🦈',APA:'🐒',ÖRA:'👂'},
  {KATT:'🐱',BOLL:'⚽',BUSS:'🚌',FISK:'🐟',GRIS:'🐷',HUND:'🐶',HÄST:'🐴',SKO:'👟',HATT:'🎩',TRÄD:'🌳',STOL:'🪑'},
  {BANAN:'🍌',TOMAT:'🍅',ROBOT:'🤖',RAKET:'🚀',KANIN:'🐰',TIGER:'🐯',GLASS:'🍦',ANKA:'🦆',MÅNE:'🌙',NÄSA:'👃'}];
-const PIC=Object.assign({PIL:'🏹',SÅG:'🪚',BJÖRN:'🐻',ÖRN:'🦅'},...LEVEL),WORDS=LEVEL.flatMap(o=>Object.keys(o));
-const RHYME=[['HUS','MUS'],['BIL','PIL'],['KO','SKO'],['KATT','HATT'],['SOL','STOL'],['TÅG','SÅG'],['IS','GRIS'],['BJÖRN','ÖRN']];
-const LETTERS=[...new Set(WORDS.join(''))].sort((a,b)=>a.localeCompare(b,'sv')),VOWEL='AEIOUYÅÄÖ';
+const PIC=Object.assign({PIL:'🏹',SÅG:'🪚',SVAN:'🦢',DELFIN:'🐬'},...LEVEL),WORDS=LEVEL.flatMap(o=>Object.keys(o));
+// Språkljud för varje bokstav i ordet (IPA). "-" = hörs ihop med bokstaven före.
+const IPA=Object.fromEntries('SOL s uː l|MUS m ʉː s|HUS h ʉː s|BIL b iː l|ROS r uː s|KO k uː|BI b iː|VAL v ɑː l|IS iː s|BOK b uː k|RÄV r ɛː v|FÅR f oː r|BÅT b oː t|TÅG t oː ɡ|LÖV l øː v|OST ʊ s t|ORM ʊ r m|ÄGG ɛ ɡ -|HAJ h a j|APA ɑː p a|ÖRA øː r a|KATT k a t -|BOLL b ɔ l -|BUSS b ɵ s -|FISK f ɪ s k|GRIS ɡ r iː s|HUND h ɵ n d|HÄST h ɛ s t|SKO s k uː|HATT h a t -|TRÄD t r ɛː d|STOL s t uː l|BANAN b a n ɑː n|TOMAT t ʊ m ɑː t|ROBOT r ɔ b ɔ t|RAKET r a k eː t|KANIN k a n iː n|TIGER t iː ɡ ə r|GLASS ɡ l a s -|ANKA a ŋ k a|MÅNE m oː n ə|NÄSA n ɛː s a'.split('|').map(x=>{const[w,...p]=x.split(' ');return[w,p]}));
+const RHYME=[['HUS','MUS'],['BIL','PIL'],['KO','SKO'],['KATT','HATT'],['SOL','STOL'],['TÅG','SÅG'],['IS','GRIS'],['BANAN','SVAN'],['KANIN','DELFIN']];
+const LETTERS=[...new Set(WORDS.join(''))].sort((a,b)=>a.localeCompare(b,'sv'));
+// Bokstavens olika ljud med ett exempelord var, det vanligaste ljudet först. O ger [['uː','SOL'],['ʊ','OST'],['ɔ','BOLL']].
+const VARIANTS=Object.fromEntries(LETTERS.map(c=>{const m=new Map();for(const w of WORDS)[...w].forEach((x,i)=>{const k=IPA[w][i];if(x===c&&k!=='-'){const e=m.get(k)||[k,w,0];e[2]++;m.set(k,e)}});return[c,[...m.values()].sort((a,b)=>b[0].endsWith('ː')-a[0].endsWith('ː')||b[2]-a[2])]}));
+const SOUNDS=new Set(LETTERS.flatMap(c=>VARIANTS[c].map(v=>v[0]))),soundId=k=>'ljud-'+[...k].map(x=>x.charCodeAt(0)).join('-');
 const BOOKS=[
  {t:'KO',p:'🐄',pages:[['EN KO.','🐄'],['EN SKO.','👟'],['EN KO SER EN SKO.','🐄👀👟'],['EN KO I EN BIL!','🚗🐄']]},
  {t:'MIO',p:'🐭',pages:[['MIO ÄR EN MUS.','🐭'],['MIO SER EN OST.','🐭👀🧀'],['MIO TAR EN BIT.','🐭🧀'],['MIO ÄR GLAD!','🐭❤️']]},
  {t:'BÅT',p:'⛵',pages:[['EN RÄV HAR EN BÅT.','🦊⛵'],['RÄVEN SER EN FISK.','🦊👀🐟'],['HEJ, FISK!','🦊👋🐟'],['FISKEN ÄR I HANS HATT!','🎩🐟']]}];
-const PRAISE={
- good:['Bra!','Ja, precis!','Toppen!','Du kan!','Snyggt!','Härligt!','Bra lyssnat!','Det klarade du!'],
- read:['Bra läst!','Du läste!','Du kan läsa!','Så bra du ljudade!'],build:['Bra byggt!','Du skrev ett ord!'],find:['Bra läst!','Du hittade det!'],
- again:['Du försökte igen. Bra!','Du gav inte upp!','Där satt den!','Du tittade noga!'],
+const PRAISE={ // alla finns inspelade i ljud.js; nya rader läses av enhetens egen röst
+ good:['Bra!','Ja, precis!','Toppen!','Du kan!','Fint!','Jättebra!','Superbra!','Bra gjort!','Det klarade du!'],
+ first:['Vad bra du lyssnar!','Du lyssnade bra!'],rhyme:['Vad bra du lyssnar!','Du lyssnade bra!'],read:['Du läser jättebra!','Du kan läsa!','Vad bra du läser!'],build:['Du kan skriva!','Vad bra du skriver!'],find:['Du hittade det!','Du kan läsa!'],
+ again:['Du försökte igen. Bra!','Du gav inte upp!','Där satt den!','Du tittade noga!','Du tänkte efter!','Bra kämpat!'],
  end:['Du jobbade hela vägen!','Vad du kämpade!','Fem klara! Heja dig!','Nu är jag stolt!'],
- book:['Du läste en hel bok!']};
+ book:['Nu har du läst en hel bok!']};
 const pool=l=>Object.keys({...(LEVEL[l-1]||{}),...LEVEL[l]});
 const others=(l,ok)=>mix(pool(l).filter(ok)).slice(0,2);
 const names=q=>q.pick.map(low).join(', ');
 // ask ger [text i pratbubblan, text som läses upp]. Texten avslöjar aldrig ordet som ska läsas.
 const G={
  first:{t:'Första ljudet',pic:'S <em>☀️</em>',make:(l,w)=>({w,pick:mix([w,...others(l,x=>x[0]!==w[0])])}),ask:q=>[`Vad börjar på ${q.w[0]}?`,`Vad börjar på ${q.w[0]}? ${cap(names(q))}.`],yes:q=>`${cap(q.w)} börjar på ${q.w[0]}!`,art:q=>tiles(q.w[0]),face:pic},
- rhyme:{t:'Rim',pic:'<em>🏠🐭</em>',make:(l,w)=>{const p=RHYME[rnd(0,l?7:4)],f=rnd(0,1),a=p[f],b=p[1-f];return{w:a,v:b,pick:mix([b,...mix([...pool(0),...pool(1)].filter((x,i,A)=>A.indexOf(x)===i&&x.slice(-1)!==a.slice(-1))).slice(0,2)])}},ask:q=>[`Vad rimmar på ${low(q.w)}? ${cap(names(q))}?`],yes:q=>`${cap(q.w)}, ${low(q.v)}!`,art:(q,ok)=>pic(q.w)+(ok?pic(q.v):''),face:pic},
- read:{t:'Läs ordet',pic:'S O L',make:(l,w)=>({w,pick:mix([w,...others(l,x=>x!==w)])}),ask:(q,s)=>s.at<q.w.length?['Tryck och säg ljuden!']:['Läs ordet. Vilken bild?'],yes:q=>`Det står ${low(q.w)}!`,art:(q,ok,s)=>(ok?pic(q.w):'')+tiles(q.w,s.at),face:pic},
- build:{t:'Bygg ordet',pic:'S _ L',make:(l,w)=>({w,bag:mix([...w,...(l>1?[one(LETTERS.filter(x=>!w.includes(x)))]:[])].map((c,i)=>c+i))}),ask:q=>['Bygg ordet!',`Bygg ordet ${low(q.w)}!`],yes:q=>`Det står ${low(q.w)}!`},
- find:{t:'Hitta ordet',pic:'<em>🚗</em> BIL',make:(l,w)=>({w,pick:mix([w,...(l>1?mix(pool(l).filter(x=>x!==w)).sort((a,b)=>(b[0]===w[0])-(a[0]===w[0])).slice(0,2):others(l,x=>x[0]!==w[0]))])}),ask:q=>['Hitta ordet!',`Hitta ordet ${low(q.w)}!`],yes:q=>`Det står ${low(q.w)}!`,art:q=>pic(q.w),face:x=>txt(x)},
+ rhyme:{t:'Rim',pic:'<em>🏠🐭</em>',make:(l,w)=>{const p=RHYME[rnd(0,l?RHYME.length-1:4)],f=rnd(0,1),a=p[f],b=p[1-f];return{w:a,v:b,pick:mix([b,...mix([...pool(0),...pool(1)].filter((x,i,A)=>A.indexOf(x)===i&&x.slice(-1)!==a.slice(-1))).slice(0,2)])}},ask:q=>[`Vad rimmar på ${low(q.w)}? ${cap(names(q))}.`],yes:q=>`${cap(q.w)}, ${low(q.v)}!`,art:(q,ok)=>pic(q.w)+(ok?pic(q.v):''),face:pic},
+ read:{t:'Läs ordet',pic:'S O L',make:(l,w)=>({w,pick:mix([w,...others(l,x=>x!==w)])}),ask:(q,s)=>s.at<q.w.length?['Tryck och lyssna!']:['Vad står det?'],yes:q=>`Det står ${low(q.w)}!`,art:(q,ok,s)=>(ok?pic(q.w):'')+tiles(q.w,s.at),face:pic},
+ build:{t:'Bygg ordet',pic:'S _ L',make:(l,w)=>({w,bag:mix([...w,...(l>1?[one(LETTERS.filter(x=>!w.includes(x)))]:[])].map((c,i)=>c+i))}),ask:q=>['Kan du skriva?',`Kan du skriva ${low(q.w)}?`],yes:q=>`Det står ${low(q.w)}!`},
+ find:{t:'Hitta ordet',pic:'<em>🚗</em> BIL',make:(l,w)=>({w,pick:mix([w,...(l>1?mix(pool(l).filter(x=>x!==w)).sort((a,b)=>(b[0]===w[0])-(a[0]===w[0])).slice(0,2):others(l,x=>x[0]!==w[0]))])}),ask:q=>['Kan du hitta?',`Kan du hitta ${low(q.w)}?`],yes:q=>`Det står ${low(q.w)}!`,art:q=>pic(q.w),face:x=>txt(x)},
  book:{t:'Böcker',pic:'<em>📖</em>'}
 };
 const KEYS=Object.keys(G),LEARN=KEYS.slice(0,5);
@@ -171,25 +177,40 @@ async function sync(write=true){
 async function connect(){
   try{const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=await user?.id();
     if(!db||!id)return;mine=db.collection('data/users/'+id);sync(false);
-    const all=await mine.get();for(const d of all.docs){const x=d.data();if(LETTERS.includes(x?.c)&&/^data:audio\/wav;base64,[\w+/=]+$/.test(x.a))SND[x.c]=x.a}
+    const all=await mine.get(),own=all.docs.map(d=>d.data()).filter(x=>x&&/^data:audio\/wav;base64,[\w+/=]+$/.test(x.a));
+    for(const x of own)if(LETTERS.includes(x.c)){const k=VARIANTS[x.c][0][0];SND[k]=x.a;OLD[k]='ljud-'+x.c.charCodeAt(0)} // äldre inspelningar gällde hela bokstaven
+    for(const x of own)if(SOUNDS.has(x.k)){SND[x.k]=x.a;delete OLD[x.k]}
     if(!s.g)draw();
   }catch{}
 }
 
 /* ---- Ljud ---- */
-const SND={},canTalk='speechSynthesis'in window,sv=()=>canTalk&&speechSynthesis.getVoices().find(v=>/^sv/i.test(v.lang));
-let player=null,queue=0;
-function hush(){queue++;player?.pause();if(canTalk)speechSynthesis.cancel()}
-function talk(t){
-  hush();if(!canTalk)return;const v=sv();if(!v&&speechSynthesis.getVoices().length)return; // hellre tyst än fel uttal
-  const u=new SpeechSynthesisUtterance(t);u.lang='sv-SE';u.rate=.8;if(v)u.voice=v;speechSynthesis.speak(u);
-}
+// ljud.js ger LJUD.ph (språkljud) och LJUD.sp (ord och fraser). SND = egna inspelningar, som går före.
+const SND={},OLD={},canTalk='speechSynthesis'in window,sv=()=>canTalk&&speechSynthesis.getVoices().find(v=>/^sv/i.test(v.lang));
+const player=new Audio();let queue=0;
+const mp3=x=>'data:audio/mpeg;base64,'+x,wait=ms=>new Promise(r=>setTimeout(r,ms));
+function hush(){queue++;player.pause();player.onended?.();if(canTalk)speechSynthesis.cancel()}
+const play=src=>new Promise(r=>{player.onended=player.onerror=()=>r();player.src=src;player.play().catch(()=>r())});
+const device=t=>new Promise(r=>{const v=sv();if(!v)return r();const u=new SpeechSynthesisUtterance(t);u.lang='sv-SE';u.rate=.8;u.voice=v;u.onend=u.onerror=()=>r();setTimeout(r,6000);speechSynthesis.speak(u)});
+// Dela texten i längsta kända klipp. "|" skiljer delar åt: en del med okända ord, som egna peppord, läses hel av enhetens röst.
+const split=t=>t.split('|').flatMap(part=>{
+  const w=[...part.toLowerCase().matchAll(/([a-zåäö]+)([^a-zåäö]*)/g)],sp=window.LJUD?.sp||{},o=[];
+  for(let i=0,j,k;i<w.length;i=j){
+    for(j=w.length;j>i;j--)if(sp[k=w.slice(i,j).map(x=>x[1]).join(' ')])break;
+    if(j===i)return[{t:part,gap:200}];
+    o.push({a:sp[k],gap:/[.,!?]/.test(w[j-1][2])?300:90}); // längre paus efter skiljetecken
+  }
+  return o;
+});
+const SILENT='data:audio/wav;base64,UklGRloBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YTYB'+'A'.repeat(416),
+ loaded=new Promise(r=>{const x=document.createElement('script');x.src='ljud.js';x.onload=x.onerror=r;document.head.append(x)});
+// Trycker någon innan ljudfilen är framme väntar vi på den. Det tysta klippet gör att iPhone och iPad ändå tillåter ljudet efteråt.
+async function talk(t){hush();const me=queue;if(!window.LJUD){play(SILENT);await loaded;if(me!==queue)return false}for(const x of split(t)){await(x.a?play(mp3(x.a)):device(x.t));if(me!==queue)return false;await wait(x.gap);if(me!==queue)return false}return true}
 const auto=t=>{if(P.set.snd)talk(t)};
-const play=c=>new Promise(r=>{player=new Audio(SND[c]);player.onended=player.onerror=r;player.play().catch(r)});
-// Inspelat ljud om det finns. Annars läses vokaler (namn och ljud är lika); konsonanter får barnet säga själv.
-function phone(c){hush();if(SND[c])play(c);else if(VOWEL.includes(c))talk(c)}
-async function phones(w){hush();const me=queue;for(const c of w){if(me!==queue)return;if(SND[c])await play(c)}}
-function voice(){$('voice').textContent=sv()?'':'Den här enheten verkar sakna en svensk röst. Läs då frågorna högt själv, eller lägg till svenska under enhetens inställningar för uppläsning.'}
+function src(w,i){const k=IPA[w][i],x=window.LJUD?.ph[k];return k==='-'?'':SND[k]||(x?mp3(x):'')}
+function sound(w,i){hush();const x=src(w,IPA[w][i]==='-'?i-1:i);if(x)play(x)} // dubbelbokstaven låter som den före
+async function phones(w){hush();const me=queue;for(let i=0;i<w.length;i++){const x=src(w,i);if(x)await play(x);if(me!==queue)return}}
+function voice(){$('voice').textContent=sv()?'':'Enheten verkar sakna en svensk röst. Då läses inte egna peppord upp, men allt annat hörs.'}
 function say(show,sound=show){s.msg=show;s.sound=sound;auto(sound)}
 function cheer(kind,game){
   const own=P.set.own,l=own.length&&kind!=='book'&&Math.random()<.4?own:kind==='good'?[...PRAISE.good,...(PRAISE[game]||[]),...(PRAISE[game]||[])]:PRAISE[kind],f=l.filter(x=>x!==s.last);
@@ -197,11 +218,13 @@ function cheer(kind,game){
 }
 
 /* ---- Inspelning: klipps, jämnas till och sparas som WAV så att den går att spela på alla enheter ---- */
-let rec='';
-async function record(c){
-  if(rec)return;const info=t=>{$('mic').textContent=t};let st,ac;
+let rec='',chosen='',part=0; // chosen = bokstaven i panelen, part = vilket av dess ljud
+const variant=()=>VARIANTS[chosen][part],label=()=>`${chosen} som i ${variant()[1]}`;
+function hear(){const k=variant()[0],x=window.LJUD?.ph[k];hush();if(SND[k])play(SND[k]);else if(x)play(mp3(x))}
+async function record(){
+  if(rec||!chosen)return;const k=variant()[0],name=label(),info=t=>{$('mic').textContent=t};let st,ac;
   try{
-    st=await navigator.mediaDevices.getUserMedia({audio:true});rec=c;drawSounds();info(`Spelar in ${c}. Säg ljudet nu!`);
+    st=await navigator.mediaDevices.getUserMedia({audio:true});hush();rec=k;drawSounds();info('Spelar in. Säg ljudet nu!');
     const mr=new MediaRecorder(st),parts=[];mr.ondataavailable=e=>parts.push(e.data);
     const done=new Promise(r=>mr.onstop=r);mr.start();setTimeout(()=>mr.stop(),2000);await done;
     ac=new (window.AudioContext||webkitAudioContext)();
@@ -213,15 +236,23 @@ async function record(c){
     w(0,'RIFF');dv.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,R,true);dv.setUint32(28,R*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*2,true);
     for(let i=0;i<n;i++)dv.setInt16(44+i*2,x[a+i]/top*28000,true);
     let bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode(...buf.subarray(i,i+8192));
-    SND[c]='data:audio/wav;base64,'+btoa(bin);hush();play(c);
-    if(mine)try{await mine.doc('ljud-'+c.charCodeAt(0)).set({c,a:SND[c]});info(`${c} är sparat. Lät det fel? Tryck och spela in igen.`)}catch{info(`${c} fungerar nu, men kunde inte sparas på kontot. Försök igen om en stund.`)}
-    else info(`${c} fungerar tills sidan stängs. Logga in på Claude för att spara.`);
-  }catch(e){info(e?.quiet?'Det blev tyst. Försök igen lite närmare mikrofonen.':'Mikrofonen går inte att använda här. Öppna sidan i webbläsaren på en dator och tillåt mikrofonen. Ljuden följer sedan med till telefonen.')}
+    SND[k]='data:audio/wav;base64,'+btoa(bin);play(SND[k]);
+    if(mine)try{await mine.doc(soundId(k)).set({k,a:SND[k]});info(`Er inspelning av ${name} är sparad.`)}catch{info(`Inspelningen av ${name} fungerar nu, men kunde inte sparas på kontot. Försök igen om en stund.`)}
+    else info(`Inspelningen av ${name} fungerar tills sidan stängs. Logga in på Claude för att spara.`);
+  }catch(e){info(e?.quiet?'Det blev tyst. Försök igen lite närmare mikrofonen.':'Mikrofonen går inte att använda här. Öppna sidan i webbläsaren på en dator och tillåt mikrofonen.')}
   finally{st?.getTracks().forEach(t=>t.stop());ac?.close();rec='';drawSounds()}
 }
+async function unrecord(){
+  const k=variant()[0],name=label();if(!SND[k]||rec)return;const old=OLD[k];
+  try{if(mine){await mine.doc(soundId(k)).delete();if(old)await mine.doc(old).delete()}delete SND[k];delete OLD[k];$('mic').textContent=`${name} låter som från början igen.`;hear()}
+  catch{$('mic').textContent='Kunde inte ta bort inspelningen just nu. Försök igen om en stund.'}
+  drawSounds();
+}
 function drawSounds(){
-  $('sounds').innerHTML=LETTERS.map(c=>`<button data-c="${c}" class="${rec===c?'rec':SND[c]?'has':''}" aria-label="Spela in ${c}${SND[c]?', finns redan':''}">${c}</button>`).join('');
-  const n=LETTERS.filter(c=>SND[c]).length;$('nsnd').textContent=`${n} av ${LETTERS.length} ljud inspelade`;$('nudge').hidden=n>0;
+  $('sounds').innerHTML=LETTERS.map(c=>`<button data-c="${c}" aria-pressed="${c===chosen}" class="${VARIANTS[c].some(v=>SND[v[0]])?'has':''}" aria-label="Lyssna på ${c}">${c}</button>`).join('');
+  $('one').hidden=!chosen;if(!chosen)return;const own=!!SND[variant()[0]];
+  $('parts').innerHTML=VARIANTS[chosen].map((v,i)=>`<button data-p="${i}" aria-pressed="${i===part}">${chosen} som i ${v[1]}${SND[v[0]]?' (er röst)':''}</button>`).join('');
+  $('dorec').textContent=rec?'Spelar in …':own?'Spela in igen':'Spela in eget ljud';$('dorec').className=rec?'rec':'';$('unrec').hidden=!own||!!rec;
 }
 
 /* ---- Spelet ---- */
@@ -232,11 +263,11 @@ function fresh(){
   do{const w=old&&miss.length&&Math.random()<.35?one(miss):one(ws.filter(x=>k>9||!s.got.includes(x)));q=G[s.g].make(l,w)}while(q.w===old&&++k<20);
   s.q=q;s.no=[];s.at=0;s.ok=s.hint=false;prompt();
 }
-function open(g){Object.assign(s,{g,n:0,first:0,end:false,q:null,got:[],book:-1,page:0,ok:false});if(g==='book')say('Välj en bok!');else fresh();draw();scrollTo(0,0)}
+function open(g){Object.assign(s,{g,n:0,first:0,end:false,q:null,got:[],book:-1,page:0,ok:false});if(g==='book')say('Vilken bok vill du läsa?');else fresh();draw();scrollTo(0,0)}
 function good(){
   const p=P.g[s.g],w=s.q.w,clean=!s.hint;s.ok=true;s.n++;s.got.push(w);p.miss=p.miss.filter(x=>x!==w);
   if(clean){s.first++;if(['read','build','find'].includes(s.g))P.words[w]=(P.words[w]||0)+1}else if(WORDS.includes(w))p.miss=[...p.miss,w].slice(-5);
-  say(cheer(clean?'good':'again',s.g)+' '+G[s.g].yes(s.q));hop();
+  const pep=cheer(clean?'good':'again',s.g),yes=G[s.g].yes(s.q);say(pep+' '+yes,pep+'|'+yes);hop();
 }
 function finish(){
   const p=P.g[s.g];s.end=true;p.r++;
@@ -249,12 +280,12 @@ function finish(){
   hop();keep();
 }
 function hop(){const d=$('dino');d.classList.remove('hop');d.getBoundingClientRect();d.classList.add('hop')}
-function wrong(x){s.no.push(x);s.hint=true;const[a,b=a]=G[s.g].ask(s.q,s);say('Titta igen. '+a,'Titta igen. '+b)}
+function wrong(x){s.no.push(x);s.hint=true;const[a,b=a]=G[s.g].ask(s.q,s);if(s.g==='read'){const w=s.q.w;s.msg=s.sound='Titta igen. '+a;if(P.set.snd)talk('Titta igen').then(done=>{if(done)phones(w)})}else say('Titta igen. '+a,'Titta igen. '+b)}
 function answer(v){if(s.ok||s.no.includes(v))return;v===(s.q.v||s.q.w)?good():wrong(v);draw()}
 function letter(k){ // Bygg ordet
   if(s.ok||s.no.includes(k))return;const w=s.q.w,c=k[0];
   if(c!==w[s.at]){wrong(k)}
-  else{s.q.used=[...(s.q.used||[]),k];s.no=[];s.at++;if(s.at===w.length)good();else phone(c)}
+  else{s.q.used=[...(s.q.used||[]),k];s.no=[];s.at++;if(s.at===w.length)good();else sound(w,s.at-1)}
   draw();
 }
 function drawHome(){
@@ -293,11 +324,11 @@ tap('board',b=>{const d=b.dataset;
   if(d.b){s.book=+d.b;s.page=0;s.ok=false;say('Läs. Titta sen!')}
   else if(d.r)return talk(d.r);
   else if(d.t){const i=+d.t,w=s.q.w;
-    if(s.g==='read'&&!s.ok&&i===s.at){s.at++;if(s.at===w.length)s.msg=s.sound=G.read.ask(s.q,s)[0];phone(w[i])}
-    else return phone(w[i])}
+    if(s.g==='read'&&!s.ok&&i===s.at){s.at+=IPA[w][i+1]==='-'?2:1;if(s.at===w.length)s.msg=s.sound=G.read.ask(s.q,s)[0];sound(w,i)}
+    else return sound(w,i)}
   draw()});
 $('back').onclick=()=>{s.g='';hush();draw()};
-$('talk').onclick=()=>{if(s.g==='read'&&!s.ok&&s.at>=s.q.w.length&&[...s.q.w].every(c=>SND[c]))phones(s.q.w);else talk(s.sound)};
+$('talk').onclick=()=>{if(s.g==='read'&&!s.ok&&s.at>=s.q.w.length)phones(s.q.w);else talk(s.sound)};
 $('go').onclick=()=>{
   if(s.end){s.g='';s.end=false}
   else if(s.g==='book'){
@@ -311,8 +342,9 @@ const set=o=>{P.set={...P.set,...o,t:Date.now()};keep();draw()};
 $('level').onchange=e=>set({lv:e.target.value});$('snd').onchange=e=>set({snd:e.target.checked});$('low').onchange=e=>set({low:e.target.checked});
 $('addform').onsubmit=e=>{e.preventDefault();const t=$('word').value.trim();if(!t)return;$('word').value='';if(P.set.own.length<12&&!P.set.own.includes(t))set({own:[...P.set.own,t]})};
 tap('own',b=>set({own:P.set.own.filter((_,i)=>i!==+b.dataset.i)}));
-tap('sounds',b=>record(b.dataset.c));
-$('nudge').onclick=()=>{$('adult').open=true;$('rec').scrollIntoView()};
+tap('sounds',b=>{if(rec)return;chosen=b.dataset.c;part=0;$('mic').textContent='';drawSounds();hear()});
+tap('parts',b=>{if(rec)return;part=+b.dataset.p;$('mic').textContent='';drawSounds();hear()});
+$('dorec').onclick=record;$('unrec').onclick=unrecord;
 let sure=0;$('reset').onclick=()=>{
   const t='Börja om från början';if(!sure){sure=setTimeout(()=>{sure=0;$('reset').textContent=t},5000);$('reset').textContent='Säker? Tryck igen för att ta bort alla framsteg';return}
   clearTimeout(sure);sure=0;$('reset').textContent=t;P={...blank(),era:Date.now(),set:P.set};keep();draw()};
