@@ -4,12 +4,14 @@ import { IPA } from './data.js';
 
 export const LJ = { sp: {}, ph: {}, egna: {}, pa: true, effekter: true, test: false, logg: [], saknas: new Set(), vidPrat: null };
 Object.assign(LJ.sp, window.JAG?.sp || {});
-let ac = null, ut = null, brusb = null, nu = null, ko = 0; const buf = new Map();
-// Webbläsaren tillåter ljud först efter ett tryck. Anropas vid varje tryck.
+let ac = null, ut = null, tyst = null, brusb = null, nu = null, ko = 0; const buf = new Map();
+// Webbläsaren tillåter ljud först efter ett tryck. På iPad räknas trycket när fingret lyfts, så det här anropas både när det sätts ner och lyfts.
+// Den tysta filen gör att äldre iPad spelar även när ljudet är avstängt med knappen på sidan.
 export function lasUpp() {
   try {
-    if (!ac) { if (navigator.audioSession) navigator.audioSession.type = 'playback'; ac = new (window.AudioContext || window.webkitAudioContext)(); ut = ac.createDynamicsCompressor(); ut.threshold.value = -14; ut.connect(ac.destination); brusb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = brusb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const a = new Audio('data:audio/wav;base64,UklGRloBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YTYB' + 'A'.repeat(416)); a.play().catch(() => { }); }
-    if (ac.state !== 'running') ac.resume();
+    if (!ac) { if (navigator.audioSession) navigator.audioSession.type = 'playback'; ac = new (window.AudioContext || window.webkitAudioContext)(); ut = ac.createDynamicsCompressor(); ut.threshold.value = -14; ut.connect(ac.destination); brusb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = brusb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    if (ac.state !== 'running') ac.resume()?.catch?.(() => { });
+    if (!tyst) { tyst = new Audio('data:audio/wav;base64,UklGRloBAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YTYB' + 'A'.repeat(416)); tyst.play().catch(() => { tyst = null; }); }
   } catch { }
 }
 export const norm = t => t.toLowerCase().replace(/[^a-zåäö ]/g, ' ').replace(/\s+/g, ' ').trim();

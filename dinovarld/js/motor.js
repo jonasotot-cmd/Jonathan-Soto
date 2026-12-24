@@ -129,6 +129,8 @@ export function flack(s = 1, op = .35, c = '#1b1035') { const m = new T.Mesh(pg,
 export function glod(s = 1, c = '#ffd36b', op = .7) { const m = new T.Sprite(new T.SpriteMaterial({ map: rund, color: c, transparent: true, opacity: op, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, fog: false })); m.scale.setScalar(s); return m; }
 
 // ---------- Partiklar ----------
+// Äldre webbläsare saknar rundade hörn
+CanvasRenderingContext2D.prototype.roundRect ??= function (x, y, w, h, r) { this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
 const MAXP = 700, ark = (() => { // former på ett ark: rund, stjärna, hjärta, konfetti, gnista, flinga, bubbla, blad
   const c = document.createElement('canvas'); c.width = 512; c.height = 64; const x = c.getContext('2d'); x.fillStyle = x.strokeStyle = '#fff'; const till_ = i => { x.setTransform(1, 0, 0, 1, i * 64 + 32, 32); x.beginPath(); };
   till_(0); const g = x.createRadialGradient(0, 0, 0, 0, 0, 28); g.addColorStop(0, '#fff'); g.addColorStop(.6, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.arc(0, 0, 28, 0, 7); x.fill(); x.fillStyle = '#fff';
