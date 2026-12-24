@@ -1,7 +1,7 @@
 // Det som alla spel delar: figurerna på plats, frågor med röst, kort att välja bland, hjälp, beröm och mynt.
 import * as T from '../lib/three.js';
 import { M, V, K, P, G, E, lova, vanta, tw, till, poppa, bort, hopp, skaka, kasta, scen, kam, varje, halvb, halvh, vridTill, tryckbar, inteTryck, rensaTryck, lyssna, skarmpunkt, bild, fx, rnd, en, blanda, kl, slang, glod } from './motor.js';
-import { STIL } from './varldar.js';
+import { STIL, NU } from './varldar.js';
 import { VARLDAR, BERÖM, BERÖM_LÄS, BERÖM_RÄKNA, BERÖM_IGEN, FEL, MITT, IPA, BILD, low, tal } from './data.js';
 import { ordet, kort, ordkort, talkort, skrift } from './ting.js';
 import { saga, fonem, ljudFor, eff, LJ } from './ljud.js';
@@ -50,9 +50,11 @@ export const ljudbar = (g, w) => g.b.forEach((b, i) => tryckbar(b, () => { hopp(
 export async function ljuda(g, w, ordet_ = true) { for (let i = 0; i < g.b.length; i++) { const k = ljudFor(w, i); hopp(g.b[i], .3, .34); if (k && IPA[w][i] !== '-') { await fonem(k); await vanta(.05); } else await vanta(.1); } if (ordet_) await saga(low(w)); }
 
 // ---------- Figurerna ----------
+// Marken stiger utanför mitten. Gm ger punkten på marken som verkligen syns på det stället på skärmen, så att ingen står gömd bakom en kulle.
+export const Gm = (x, y) => { const p = G(x, y), h = NU?.g.visible && NU.g.children.find(c => typeof c.userData.h === 'function')?.userData.h; if (!h) return p; const q = G(x, y, 1).sub(p); for (let t = 3; t > 0; t -= .02) { const a = p.clone().addScaledVector(q, t); if (h(a.x, a.z) >= t) return a; } return p; };
 export async function stall({ hero, barn, h = 0, ga = true } = {}) {
-  const z = zon(), a = G(...(hero || z.hero), h), b = G(...(barn || z.barn), h); klar(B.hero); klar(B.barn); if (B.barn.rider) { B.barn.removeFromParent(); B.barn.rider = false; B.barn.scale.setScalar(1); scen.add(B.barn); } B.hero.visible = B.barn.visible = true; B.hero.scale.setScalar(B.hero.grund);
-  if (ga) { const s = G(-1.35, (hero || z.hero)[1], h); B.hero.position.copy(s); B.barn.position.copy(s).add(V(-1.4, 0, .4)); await Promise.all([B.hero.ga(a, { fart: 5, spring: true }), B.barn.ga(b, { fart: 5.6, spring: true })]); } else { B.hero.position.copy(a); B.barn.position.copy(b); }
+  const z = zon(), g = h ? (x, y) => G(x, y, h) : Gm, a = g(...(hero || z.hero)), b = g(...(barn || z.barn)); klar(B.hero); klar(B.barn); if (B.barn.rider) { B.barn.removeFromParent(); B.barn.rider = false; B.barn.scale.setScalar(1); scen.add(B.barn); } B.hero.visible = B.barn.visible = true; B.hero.scale.setScalar(B.hero.grund);
+  if (ga) { const s = g(-1.35, (hero || z.hero)[1]); B.hero.position.copy(s); B.barn.position.copy(s).add(V(-1.4, 0, .4)); await Promise.all([B.hero.ga(a, { fart: 5, spring: true }), B.barn.ga(b, { fart: 5.6, spring: true })]); } else { B.hero.position.copy(a); B.barn.position.copy(b); }
   B.hero.vand(M.hog ? .25 : .5); B.barn.vand(M.hog ? -.2 : .35); B.plats = { hero: hero || z.hero, barn: barn || z.barn, h };
 }
 const klar = f => { f.stanna(); f.lage = { ...f.lage, sov: 0, flyg: 0 }; f.titta(null); f.rotation.set(0, f.rotation.y, 0); };

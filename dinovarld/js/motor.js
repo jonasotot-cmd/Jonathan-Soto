@@ -14,6 +14,8 @@ export const blanda = l => { l = [...l]; for (let i = l.length; i > 1;) { const 
 export class Avbrott extends Error { }
 let omg = new Set();
 export const lova = start => { const p = new Promise((res, rej) => { const o = omg, q = { rej }; o.add(q); q.klar = v => { o.delete(q); res(v); }; start(q.klar, e => { o.delete(q); rej(e); }); }); p.catch(() => { }); return p; };
+// Väntar på något utanför omgången: rösten eller något som laddas. Har skärmen bytts under tiden släpps väntan, annars fortsätter det gamla ovanpå det nya.
+export const medan = p => lova((ja, nej) => { p.then(ja, nej); });
 export function avbryt() { const o = omg; omg = new Set(); tws = tws.filter(t => !t.omg); for (const q of o) q.rej(new Avbrott()); }
 addEventListener('unhandledrejection', e => { if (e.reason instanceof Avbrott) e.preventDefault(); });
 let tws = []; const upd = new Set();
@@ -44,14 +46,14 @@ export function starta(el) {
   R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1.02; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
   sol.castShadow = true; sol.shadow.mapSize.set(1536, 1536); sol.shadow.bias = -.0006; sol.shadow.normalBias = .055; sol.shadow.radius = 5; Object.assign(sol.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 50 });
   M.max = Math.min(devicePixelRatio || 1, 2); M.dpr = M.max; storlek(); addEventListener('resize', storlek); new ResizeObserver(storlek).observe(el.parentNode);
-  el.addEventListener('webglcontextlost', e => { e.preventDefault(); M.borta = true; }); el.addEventListener('webglcontextrestored', () => { M.borta = false; });
+  el.addEventListener('webglcontextlost', e => { e.preventDefault(); M.borta = performance.now(); }); el.addEventListener('webglcontextrestored', () => { M.borta = 0; const l = omgNu; envs.clear(); pm = null; if (l) omgivning(...l); });
   requestAnimationFrame(ruta);
 }
 const lyss = new Set(); export const vidStorlek = f => { lyss.add(f); return () => lyss.delete(f); };
 export function storlek() { const p = R.domElement.parentNode; M.w = Math.max(p.clientWidth, 1); M.h = Math.max(p.clientHeight, 1); R.setPixelRatio(M.dpr); R.setSize(M.w, M.h, false); kam.aspect = M.w / M.h; M.hog = kam.aspect < .8; K.satt(); for (const f of [...lyss]) f(); }
 let sist = 0, seg = 0, ant = 0, sen = 0;
 function ruta(nu) {
-  requestAnimationFrame(ruta); const rdt = Math.min((nu - sist) / 1000, .25); sist = nu; if (M.borta || document.hidden) return;
+  requestAnimationFrame(ruta); const glapp = nu - sist, rdt = Math.min(glapp / 1000, .25); sist = nu; if (M.borta && glapp > 500) M.borta = nu; if (document.hidden) return; if (M.borta) { if (nu - M.borta > 5000 && R.getContext().isContextLost()) { M.borta = Infinity; location.reload(); } return; } // grafiken kan tappas när appen legat undan. Kommer den inte tillbaka laddas sidan om.
   if (M.fart > 1) { for (let i = 0; i < M.fart; i++) steg(.034); } else steg(Math.min(rdt, .05));
   if (M.rita) { R.render(scen, kam); // sänk upplösningen om enheten inte hinner
     if (rdt < .2) { seg += rdt; ant++; } if (ant >= 50) { const m = seg / ant; seg = ant = 0; if (nu - sen > 2500 && !M.fast) { if (m > .029 && M.dpr > .8) { M.dpr = Math.max(.8, M.dpr * .82); sen = nu; storlek(); } else if (m > .036 && M.skugga && M.dpr <= .85) { M.skugga = sol.castShadow = false; sen = nu; } else if (m < .0145 && M.dpr < M.max && sen) { M.dpr = Math.min(M.max, M.dpr * 1.08); sen = nu + 9000; storlek(); } } } }
@@ -182,9 +184,9 @@ export function himmel({ topp, mitt, botten, sol = [.4, .5, -.8], solf = '#fff3c
   m.renderOrder = -10; m.frustumCulled = false; return m;
 }
 // Mjukt omgivningsljus som speglar sig i leran
-let pm = null; const envs = new Map();
+let pm = null, omgNu = null; const envs = new Map();
 export function omgivning(topp, mitt, mark, styrka = 1) {
-  const id = [topp, mitt, mark, styrka].join(); if (!envs.has(id)) {
+  omgNu = [topp, mitt, mark, styrka]; const id = omgNu.join(); if (!envs.has(id)) {
     pm ??= new T.PMREMGenerator(R); const s = new T.Scene(), g = new T.SphereGeometry(10, 24, 16), c = [], a = new T.Color(topp), b = new T.Color(mitt), d = new T.Color(mark), p = g.attributes.position, k = new T.Color();
     for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 10; y > 0 ? k.lerpColors(b, a, Math.sqrt(y)) : k.lerpColors(b, d, Math.min(1, -y * 4)); c.push(k.r * styrka, k.g * styrka, k.b * styrka); }
     g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); s.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));

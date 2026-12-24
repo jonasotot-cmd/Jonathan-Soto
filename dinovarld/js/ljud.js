@@ -1,5 +1,5 @@
 // Rösten och alla ljudeffekter. Rösten är inspelade klipp. Effekterna görs direkt i webbläsaren.
-import { M, rnd, en } from './motor.js';
+import { M, rnd, en, medan } from './motor.js';
 import { IPA } from './data.js';
 
 export const LJ = { sp: {}, ph: {}, egna: {}, pa: true, effekter: true, test: false, logg: [], saknas: new Set(), vidPrat: null };
@@ -19,20 +19,22 @@ const sover = s => new Promise(r => setTimeout(r, s * 1000));
 export function tystna() { ko++; try { nu?.stop(); } catch { } nu = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
 const rost = () => 'speechSynthesis' in window && speechSynthesis.getVoices().find(v => /^sv/i.test(v.lang));
 export const harRost = () => !!rost();
-async function avkoda(id, src) { if (buf.has(id)) return buf.get(id); const b = src.includes(',') ? src.split(',')[1] : src, x = Uint8Array.from(atob(b), c => c.charCodeAt(0)), a = await new Promise((r, e) => { const p = ac.decodeAudioData(x.buffer, r, e); p?.catch?.(e); }); if (buf.size > 120) buf.delete(buf.keys().next().value); buf.set(id, a); return a; }
+async function avkoda(id, src) { if (buf.has(id)) return buf.get(id); const b = src.includes(',') ? src.split(',')[1] : src, x = Uint8Array.from(atob(b), c => c.charCodeAt(0)), a = await new Promise((r, e) => { setTimeout(e, 4000); const p = ac.decodeAudioData(x.buffer, r, e); p?.catch?.(e); }); if (buf.size > 120) buf.delete(buf.keys().next().value); buf.set(id, a); return a; }
 async function klipp(id, src, me, v = 1) { try { const a = await avkoda(id, src); if (me !== ko) return; await new Promise(r => { const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value = v; s.buffer = a; s.connect(g).connect(ut); s.onended = r; nu = s; s.start(); LJ.vidPrat?.(a.duration); setTimeout(r, a.duration * 1000 + 400); }); } catch { } }
 const enhet = t => new Promise(r => { const v = rost(); if (!v) return r(); const u = new SpeechSynthesisUtterance(t); u.lang = 'sv-SE'; u.rate = .85; u.voice = v; u.onend = u.onerror = () => r(); LJ.vidPrat?.(1.2); setTimeout(r, 7000); speechSynthesis.speak(u); });
 // Dela texten i längsta kända klipp. En text med okända ord läses hel av enhetens röst.
 export function dela(t) { const w = [...t.toLowerCase().matchAll(/([a-zåäö]+)([^a-zåäö]*)/g)], o = []; for (let i = 0, j, k; i < w.length; i = j) { for (j = w.length; j > i; j--) if (LJ.sp[k = w.slice(i, j).map(x => x[1]).join(' ')]) break; if (j === i) { LJ.saknas.add(t); return [{ t, gap: .15 }]; } o.push({ k, gap: /[.,!?]/.test(w[j - 1][2]) ? .22 : .05 }); } return o; }
 // Säger en eller flera texter i följd. Ny text avbryter den gamla.
-export async function saga(...l) {
-  tystna(); const me = ko; l = l.flat().filter(Boolean); if (LJ.test) { for (const t of l) { LJ.logg.push(t); dela(t); } return true; } if (!LJ.pa) { await sover(.35 * l.length); return me === ko; } if (!ac) return false;
+export const saga = (...l) => medan(las(l));
+async function las(l) {
+  tystna(); const me = ko; l = l.flat(2).filter(Boolean); if (LJ.test) { for (const t of l) { LJ.logg.push(t); dela(t); } return true; } if (!LJ.pa) { await sover(.35 * l.length); return me === ko; } if (!ac) return false;
   for (const t of l) for (const x of dela(t)) { if (me !== ko) return false; await (x.k ? klipp('s' + x.k, LJ.sp[x.k], me) : enhet(x.t)); if (me !== ko) return false; await sover(x.gap); if (me !== ko) return false; }
   return true;
 }
 // Språkljudet för en bokstav i ett ord. Egna inspelningar går före.
 export const ljudFor = (ord, i) => { const p = IPA[ord]; if (!p) return ''; const k = p[i] === '-' ? p[i - 1] : p[i]; return k; };
-export async function fonem(k) { tystna(); const me = ko; if (LJ.test) { LJ.logg.push('/' + k + '/'); if (!LJ.ph[k] && !LJ.egna[k]) LJ.saknas.add('/' + k + '/'); return; } if (!LJ.pa || !ac) return sover(.3); const s = LJ.egna[k] || LJ.ph[k]; if (s) await klipp((LJ.egna[k] ? 'e' : 'p') + k + (LJ.egna[k]?.length || ''), s, me); }
+export const fonem = k => medan(lasLjud(k));
+async function lasLjud(k) { tystna(); const me = ko; if (LJ.test) { LJ.logg.push('/' + k + '/'); if (!LJ.ph[k] && !LJ.egna[k]) LJ.saknas.add('/' + k + '/'); return; } if (!LJ.pa || !ac) return sover(.3); const s = LJ.egna[k] || LJ.ph[k]; if (s) await klipp((LJ.egna[k] ? 'e' : 'p') + k + (LJ.egna[k]?.length || ''), s, me); }
 
 // ---------- Effekter ----------
 const ton = (f, t = 0, d = .2, { typ = 'sine', v = .16, till = f, a = .006 } = {}) => { const s = ac.createOscillator(), g = ac.createGain(), T = ac.currentTime + t; s.type = typ; s.frequency.setValueAtTime(f, T); s.frequency.exponentialRampToValueAtTime(Math.max(till, 1), T + d); g.gain.setValueAtTime(.0001, T); g.gain.linearRampToValueAtTime(v, T + a); g.gain.exponentialRampToValueAtTime(.0001, T + d); s.connect(g).connect(ut); s.start(T); s.stop(T + d + .02); };

@@ -126,7 +126,9 @@ table{border-collapse:collapse;width:100%;font-size:16px;min-width:520px}td,th{t
 #ladda .bar{width:min(70vw,360px);height:22px;border-radius:99px;background:rgba(255,255,255,.55);padding:4px}
 #ladda .bar i{display:block;height:100%;width:4%;border-radius:99px;background:#ff8a1f;transition:width .3s}
 #ladda p{background:var(--glas);border-radius:20px;padding:12px 18px;max-width:46ch}
-#ladda .agget{width:clamp(110px,26vmin,170px);animation:vicka 1.6s ease-in-out infinite;transform-origin:50% 92%}
+#vantar{position:fixed;inset:0;display:grid;place-content:center;opacity:0;pointer-events:none}
+#scen.stangd~#vantar{opacity:1;transition:opacity .3s .8s}
+.agget{width:clamp(110px,26vmin,170px);animation:vicka 1.6s ease-in-out infinite;transform-origin:50% 92%}
 @keyframes vicka{0%,60%,100%{transform:none}70%{transform:rotate(-7deg)}80%{transform:rotate(7deg)}90%{transform:rotate(-4deg)}}
 @media (max-aspect-ratio:8/10){
  #knappar.skapa,#knappar.garderob{left:0;right:0;top:auto;width:auto;padding:0 10px 12px;max-height:62vh;justify-content:flex-end}
@@ -140,6 +142,7 @@ table{border-collapse:collapse;width:100%;font-size:16px;min-width:520px}td,th{t
 <body>
 <div id="bak"></div>
 <main id="scen"><canvas id="duk" aria-label="Spelet"></canvas></main>
+<div id="vantar" aria-hidden="true"></div>
 <div id="topp">
  <button class="rund" id="hem" aria-label="Tillbaka" hidden><svg viewBox="0 0 48 48"><path d="M28 9L13 24l15 15" fill="none" stroke="#14253b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <div id="prickar" aria-hidden="true"></div>
