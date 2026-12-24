@@ -93,3 +93,55 @@ SORTER['ogat'] = ogat; NYA.append('ogat')
 def _krok(k, f, Q, P, N, c, B): # ljus undersida och mörka fläckar på ryggen
     c = B.mix(c, B.lin('#d6eaa4'), B.steg(-.15, -.75, N[:, 1]) * .85); g = B.brus(Q, 2.6, 2); return c * (1 - .28 * B.steg(.12, .3, g) * B.steg(-.1, .4, N[:, 1]))[:, None]
 FIG['ting-krokU'].update(mal=_krok, fjall=.075, amp=.2); FIG['ting-krokO'].update(mal=_krok, fjall=.075, amp=.2); FIG['ting-bagge'].update(oga_ax=1, iris='#4a7bd8')
+
+# ---------- Djuren som man räknar ----------
+def ull(k, f, fig): # tät, krullig ull
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); q = P + .012 * np.c_[B.brus(P + 3, 22, 2), B.brus(P + 7, 22, 2), B.brus(P + 11, 22, 2)]; s = B.brus(q, 30, 2); t = B.brus(q + 4, 78, 2); lk = 1 - np.abs(s) ** .6; return c * np.clip(.95 + .06 * s - .10 * lk + .03 * t, .5, 1.02)[:, None] * [1., .985, .955], .0085 * (1 - lk) + .0024 * t, np.full(len(P), .95)
+def mjuk(k, f, fig): # kort, len päls eller gummi med mjuka skiftningar
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); g = B.brus(P, 5, 3); s = B.brus(P, 120, 2); ner = B.steg(.2, -.9, N[:, 1]); return c * (1 + .07 * g + .035 * s - .08 * ner)[:, None], .0011 * s, .50 + .05 * g
+def dun(k, f, fig): # små täta fjädrar
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); s = B.brus(P * [1, .34, 1], 62, 2); g = B.brus(P, 5, 3); return c * (1 + .12 * s + .08 * g)[:, None], .0022 * s, .55 + .06 * g
+def _tegel(y, az, m, b=1.5): # fjädrar och fjäll som överlappar som takpannor: höjd, skugga under kanten och egen ton
+    n = np.floor(y); s = y - n
+    def u_(n): M = np.maximum(m(n), 3); x = az * M + .5 * (n % 2); return x - np.floor(x) - .5, np.floor(x) % M
+    u0, i0 = u_(n); u1, i1 = u_(n + 1); u2, _ = u_(n - 1); e0 = 1 - b * u0 * u0; e1 = 1 - b * u1 * u1; e2 = 1 - b * u2 * u2; inne = s < e0; h = np.where(inne, .3 + .7 * s / e0, .3 + .7 * (s - 1) / e1); p = np.where(inne, s + 1 - e2, s - e0); ton = (np.sin((n + ~inne) * 12.9 + np.where(inne, i0, i1) * 78.2) * 43758.5) % 1. - .5; return h, np.exp(-np.maximum(p, 0) / .11), ton, np.where(inne, u0, u1)
+def fjader(k, f, fig): # fjädrar från halsen och bakåt; små dun på huvudet
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); y0, z0, yh = fig.get('hals', (.80, .22, .95)); q = P - np.array([0, y0, z0]); up = np.array([0, .976, -.22]); d = fig.get('fj', .070); r = np.linalg.norm(q, axis=1); az = np.arctan2(q[:, 0], q @ up) / 6.283; h, sk, ton, u = _tegel(r / d + .10 * B.brus(P, 9), az, lambda n: np.round(6.283 * np.clip(n * d * .82, .05, .25) / (d * 1.05))); s = B.brus(P * [3, 1, 1], 60, 2); skaft = B.steg(.07, .0, np.abs(u))
+    hu = B.steg(yh - .06, yh + .04, P[:, 1]); sd = B.brus(P * [1, .4, 1], 70, 2); c1 = c * np.clip(1 + .14 * ton - .30 * sk + .05 * s + .05 * skaft, .4, 1.3)[:, None]; c2 = c * (1 + .11 * sd)[:, None]; return B.mix(c1, c2, hu), (.0058 * h + .0008 * s) * (1 - hu) + .0018 * sd * hu, .56 + .04 * s
+def fiskfjall(k, f, fig): # fiskfjäll i jämna rader, slätt på huvudet
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); d = .088; az = np.arctan2(P[:, 2], P[:, 1]) / 6.283; h, sk, ton, u = _tegel((.75 - P[:, 0]) / d, az, lambda n: np.full(n.shape, 18.)); hu = B.steg(.26, .38, P[:, 0]); g = B.brus(P, 5, 2); rygg = B.steg(.1, .42, P[:, 1]); c = B.mix(c, c * [1., .72, .55], rygg * .6); return c * np.clip(1 + (.16 * ton - .30 * sk + .10 * h) * (1 - hu) + .05 * g, .4, 1.3)[:, None], .0060 * h * (1 - hu), .30 + .06 * g
+def stjart(k, f, fig): # långa stjärtfjädrar med skaft och fina strån
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); a, l, v, r, ip = _lang(k, f); s = B.brus(np.c_[np.cos(v) * 5 + ip * .7, np.sin(v) * 5, l * 5 + np.abs(np.sin(v)) * 3], 1.6, 3); sk = np.exp(-(np.abs(P[:, 0] - k['Q'][k['ip'][f]][:, 0]) / .010) ** 2) * (N[:, 0] ** 2 < .3); g = B.brus(P, 7, 2); c = c * (1 + .20 * s + .10 * g)[:, None]; return B.mix(c, c * 1.5 + .02, sk * .5), .0026 * s + .0022 * sk, .40 + .06 * s
+def vat(k, f, fig): # slät och blank, som en delfin
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); g = B.brus(P, 4, 3); s = B.brus(P * [.4, 1, 1], 40, 2); ner = B.steg(.5, -.2, N[:, 1]); return c * (1 + .06 * g - .04 * ner + .02 * s)[:, None], .0005 * s, .24 + .05 * np.abs(g)
+def fenan(k, f, fig): # fenor med strålar
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); q = k['Q'][k['ip'][f]]; M = q[:, 6:15].reshape(-1, 3, 3) if q.shape[1] > 14 else None; e = k['TY'][k['ip'][f]]; d = P - q[:, :3]; a = np.arctan2(d[:, 1], d[:, 0] + .28 * np.sign(d[:, 0] + 1e-9)); s = np.sin(a * 26); g = B.brus(P, 9, 2); return c * (1 + .13 * s + .08 * g)[:, None], .0034 * s, .38 + .04 * g
+def gummib(k, f, fig): # blank ballong
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); g = B.brus(P, 3, 2); topp = B.steg(.6, 1.75, P[:, 1]); return c * (.90 + .10 * topp + .015 * g)[:, None], np.zeros(len(P)), np.full(len(P), .13)
+def appelskal(k, f, fig): # rött skal med gulgrönt vid stjälken och små runda prickar
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); a = np.arctan2(P[:, 0], P[:, 2]); r = np.hypot(P[:, 0], P[:, 2]); s = B.brus(np.c_[np.sin(a) * 9, P[:, 1] * 1.2, np.cos(a) * 9], 1.6, 3); g = B.brus(P, 3, 2); topp = B.steg(.26, .05, r + .06 * s) * (P[:, 1] > .5); sida = B.steg(.25, .75, g) * .55; c = c * (1 + .16 * s)[:, None]; c = B.mix(c, B.lin('#ffb52e'), np.clip(sida * (.6 + .6 * s), 0, .7)); c = B.mix(c, B.lin('#c8d84a'), topp * .85); pr = B.steg(.115, .075, _stjarnor(P, B, 13.)); return B.mix(c, [1, .80, .45], pr * .5), .0006 * s, .20 + .05 * np.abs(s)
+def blad(k, f, fig): # blad med mittnerv
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); q = k['Q'][k['ip'][f]]; d = P - q[:, :3]; z = np.abs(d[:, 2]); n = B.steg(.010, .002, z); a = np.sin((np.hypot(d[:, 0], d[:, 1]) * np.sign(d[:, 0]) - z * .9) * 130); g = B.brus(P, 12, 2); return c * (1 + .16 * n + .07 * a + .1 * g)[:, None], .0016 * a - .003 * n, .42 + 0 * g
+def lakan(k, f, fig): # tunt tyg med mjuka veck
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); a = np.arctan2(P[:, 0], P[:, 2]); v = B.steg(.62, .1, P[:, 1]); w = np.cos(a * 9 + 1.2 * B.brus(P, 3)) * v; s = np.sin(P[:, 0] * 520) * np.sin(P[:, 1] * 520); g = B.brus(P, 6, 3); return c * (1 + .03 * g + .012 * s - .05 * np.maximum(-w, 0))[:, None] * (1 - .16 * v[:, None] * [1., .92, .45]), .004 * w + .0007 * s, .62 + .04 * g
+def pumpskal(k, f, fig): # randigt skal med små vårtor
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); a = np.arctan2(P[:, 0], P[:, 2]); s = B.brus(np.c_[np.sin(a) * 7, P[:, 1] * 1.6, np.cos(a) * 7], 2.6, 3); t = B.brus(P, 46, 2); fara = B.steg(.55, .97, np.abs(np.sin(a * 5.5))); g = B.steg(.55, .80, B.brus(P + 5, 30)); c = c * (1 + .16 * s - .10 * (1 - fara) * 0 + .05 * t)[:, None]; c = B.mix(c, B.lin('#ffb347'), g * .35 + B.steg(.6, .8, P[:, 1]) * .25); return c, .0016 * t + .002 * g + .0022 * s, .34 + .08 * np.abs(t)
+SORTER.update(ull=ull, mjuk=mjuk, dun=dun, fjader=fjader, lakan=lakan, pumpskal=pumpskal, stjart=stjart, vat=vat, fenan=fenan, gummib=gummib, appelskal=appelskal, blad=blad, fiskfjall=fiskfjall); NYA += ['ull', 'mjuk', 'dun', 'fjader', 'lakan', 'pumpskal', 'stjart', 'vat', 'fenan', 'gummib', 'appelskal', 'blad', 'fiskfjall']
+for id, n in dict(far=4200, tupp=4600, gris=3600, pingvin=3200, spoke=3400, pumpa=3600, anka=3600, sal=3200, hona=4200, kyckling=3000, dinounge=3800, delfin=3600, fisk=3200, ufo=5200, ballong=1500, apple=1500, larv=3800, hacka=1800).items(): FIG['ting-' + id] = dict(skala=.7, tri=n, S=512, skara=.3, kn=80, kf=88)
+FIG['ting-anka'].update(hals=(.60, .25, .68), fj=.060); FIG['ting-hona'].update(hals=(.72, .20, .84)); FIG['ting-tupp'].update(hals=(.80, .22, .96)); FIG['ting-fisk'].update(fjall=.085, amp=.16, ton=.12, S=640); FIG['ting-dinounge'].update(fjall=.075, plat=.09, amp=.18); FIG['ting-delfin'].update(S=640)
+
+# ---------- Sakerna på stoppen i kartorna ----------
+def kex(k, f, fig): # gräddat bröd eller kaka: knottrigt, mörkare i kanten
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); g = B.brus(P, 6, 3); s = B.brus(P, 26, 3); t = B.brus(P, 70, 2); spr = B.steg(.055, .0, np.abs(B.brus(P + 3, 7, 2))) * B.steg(.2, .7, N[:, 2]); sida = B.steg(.75, .15, np.abs(N[:, 2])); c = c * (1 + .12 * g + .10 * s + .05 * t)[:, None]; c = B.mix(c, c * [.80, .62, .42], np.clip(sida * .55 + spr * .5, 0, .8)); return c, .0055 * s + .0018 * t - .0045 * spr, .72 + .08 * s
+def choklad(k, f, fig): B = _B(); P, c, N = _ett(k, f); _a(k, f); g = B.brus(P, 14, 2); return c * (1 + .12 * g)[:, None], .0010 * g, .30 + .06 * g
+def glasyr(k, f, fig): B = _B(); P, c, N = _ett(k, f); _a(k, f); g = B.brus(P, 5, 2); return c * (1 + .05 * g)[:, None], .0014 * g, .17 + .03 * np.abs(g)
+def isyta(k, f, fig): B = _B(); P, c, N = _ett(k, f); _a(k, f); g = B.brus(P, 9, 3); s = B.steg(.5, .8, B.brus(P, 90)); c = B.mix(c, [1, 1, 1], np.clip(.25 + .5 * g, 0, 1) * .5); return B.mix(c, [1, 1, 1], s * .5), .0018 * g + .0010 * s, .16 + .1 * np.abs(g)
+def schack(k, f, fig): # rutig målflagga
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); u, v = (P[:, 0] + .445) / .1235, (P[:, 1] - .59) / .1235; r = (np.floor(u) + np.floor(v)) % 2 > .5; c = np.where(r[:, None], B.lin('#23203a'), B.lin('#ffffff')); t = np.sin(P[:, 0] * 620) * np.sin(P[:, 1] * 620); return c * (1 + .04 * t)[:, None], .0007 * t, .62 + 0 * t
+def klubbspiral(k, f, fig): # godisklubba med snurrade ränder
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); x, y = P[:, 0], P[:, 1] - .84; r = np.hypot(x, y); a = np.arctan2(y, x) / 6.283; s = (a * 6 + r * 5.2) % 3.; F = np.array([B.lin(q) for q in ('#ff4f9c', '#ffffff', '#ffb52e')]); i = np.floor(s).astype(int) % 3; t = s - np.floor(s); e = B.steg(.0, .08, t); c = B.mix(F[(i + 2) % 3], F[i], e); g = np.minimum(t, 1 - t); return c, .0022 * B.steg(0, .2, g), np.full(len(P), .13)
+def sidenband2(k, f, fig): B = _B(); P, c, N = _ett(k, f); _a(k, f); s = np.sin(P[:, 0] * 260); return c * (1 + .05 * s)[:, None], .0008 * s, np.full(len(P), .34)
+def sidor(k, f, fig): # boksidor: rader med låtsastext framtill, tunna blad på kanten
+    B = _B(); P, c, N = _ett(k, f); _a(k, f); q = k['Q'][k['ip'][f]]; M = q[:, 7:16].reshape(-1, 3, 3); d = np.einsum('nij,nj->ni', M, P - q[:, :3]); L = q[:, 3:6]; fram = B.steg(.2, .7, np.einsum('nij,nj->ni', M, N)[:, 2]); u, v = d[:, 0] / L[:, 0], d[:, 1] / L[:, 1]; ho = q[:, 0] > 0; rad = (v * 5.2) % 1.; txt = B.steg(.30, .36, rad) * B.steg(.66, .60, rad) * B.steg(.76, .72, np.abs(u)) * (np.abs(v) < .80) * np.where(ho, v < -.18, True); ord_ = B.steg(.02, .06, np.abs(((u * 3.1 + np.floor(v * 5.2) * .37) % 1.) - .5)); kant = np.sin(d[:, 2] * 900) * (1 - fram); c = B.mix(c, B.lin('#7c86ad'), txt * ord_ * fram * .9); return c * (1 + .12 * kant)[:, None], .0010 * kant, np.full(len(P), .75)
+SORTER.update(kex=kex, choklad=choklad, glasyr=glasyr, isyta=isyta, schack=schack, klubbspiral=klubbspiral, sidenband2=sidenband2, sidor=sidor); NYA += ['kex', 'choklad', 'glasyr', 'isyta', 'schack', 'klubbspiral', 'sidenband2', 'sidor']
+for id, n in {'hatt': 4600, 'kaka': 2600, 'not': 1800, 'ben': 1400, 'sno': 2800, 'flagga': 2200, 'klubba': 1800, 'munk': 3600, 'bok': 1800, 'lampa': 2600, 'tavla': 2200, 'las': 1600}.items(): FIG['ting-' + id] = dict(skala=.7, tri=n, S=512, skara=.3, kn=80, kf=88)

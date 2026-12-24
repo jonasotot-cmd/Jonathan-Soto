@@ -142,6 +142,38 @@ export function tingform(id) { const f = FARDIG.get('ting-' + id); if (!tg.has(i
 export function tingmat(id, o = {}) { const y = tingform(id).userData.yta; return y ? ytmat(y, { c: o.c || '#ffffff', metall: y.me, env: 1.1, kant: .16, sss: [.18, .12, .1] }) : mat({ vc: true, r: .6, kant: .25, key: 'sak', ...o }); }
 export const tinga = (id, gammal) => FARDIG.has('ting-' + id) ? ting(id) : gammal(); // den nya saken om den är hämtad, annars den gamla
 export function ting(id, o = {}) { const m = nat(tingform(id), tingmat(id, o)); m.userData.ting = id; return m; }
+// Leksaker i 3D i stället för platta bilder: [saken, vridning, storlek, färgton]. s är storleken, som för en bild. mark = står på marken, annars är mitten i origo.
+const LEKSAK = { 'FÅR': ['far'], TUPP: ['tupp'], GRIS: ['gris'], 'HÖNA': ['hona'], PINGVIN: ['pingvin'], 'SPÖKE': ['spoke'], PUMPA: ['pumpa'], ANKA: ['anka'], 'SÄL': ['sal'], DELFIN: ['delfin', Math.PI], FISK: ['fisk', Math.PI], UFO: ['ufo'], _fagel: ['kyckling'], DINO: ['dinounge'], _park: ['dinounge', 0, 1, '#d2b4ff'], _ballong: ['ballong'], _apple: ['apple', 0, .94], _larv: ['larv'], HACKA: ['hacka'], HATT: ['hatt', 0, 1.08], KAKA: ['kaka', 0, .92], _not: ['not', 0, .92], BEN: ['ben'], 'SNÖ': ['sno'], SKO: ['flagga'], KLUBBA: ['klubba', 0, 1.06], MUNK: ['munk', 0, .94], _bok: ['bok', 0, .98], _saga: ['bok', 0, .98], LAMPA: ['lampa', 0, 1.04], TAVLA: ['tavla', 0, .95], 'LÅS': ['las'], GODIS: ['maskin'], 'TÅG': ['lok', -.35, 1.05], _trumma: ['trumma', 0, .95], _nyckelpiga: ['bagge', 0, .95], RAKET: ['raket', 0, 1.12], KOMET: ['komet'] };
+export const saknamn = (...l) => l.flat().map(w => LEKSAK[w]?.[0]).filter(Boolean);
+export function leksak(w, s = 1, { mark = false, vrid = 0, c } = {}) {
+  const [id, v0 = 0, k0 = 1, ton] = LEKSAK[w] || []; if (!id || !FARDIG.has('ting-' + id)) { const g = bild(w, s); if (mark) g.userData.m.position.y = s * .48; if (c) { g.userData.m.material = g.userData.m.material.clone(); g.userData.m.material.color.set(c); } return g; }
+  const g = new T.Group(), v = g.vand = new T.Group(), m = ting(id, { c: c || ton }), q = m.geometry; if (!q.boundingBox) q.computeBoundingBox(); const a = q.boundingBox.min, b = q.boundingBox.max, k = s * k0 / Math.max(b.x - a.x, b.y - a.y);
+  m.scale.setScalar(k); m.position.set(-(a.x + b.x) / 2 * k, mark ? -a.y * k : -(a.y + b.y) / 2 * k, -(a.z + b.z) / 2 * k); v.rotation.y = v.userData.v = v0 + vrid; v.add(m); g.add(v); g.userData = { ord: w, m, sak: id }; return g;
+}
+// Ballong med snöre
+export function ballong(c = '#ff4d62', s = 1) { const g = new T.Group(), t = nat(new T.CylinderGeometry(.009, .009, 1, 5), new T.MeshBasicMaterial({ color: '#f6f6f6' }), 0, -s * 1.02, 0, false); if (FARDIG.has('ting-ballong')) g.add(leksak('_ballong', s, { c })); else { const k = nat(new T.SphereGeometry(.42 * s, 24, 18), mat({ c, r: .25, env: 1.1, key: 'bal' })); k.scale.y = 1.16; g.add(k); } t.scale.set(s, s * 1.1, s); g.add(t); return g; }
+// Slipad ädelsten. Ljuset följs in genom stenen och studsar mellan fasetterna, så att den gnistrar på riktigt när den vrids
+let jg = null; const JM = new Map();
+function juvelform() { // stenen är rummet innanför 33 plan: bordet, två kransar upptill och två nedtill
+  const P = [[0, 1, 0, .30]], L = []; const krans = (n, o, lut, d) => { for (let i = 0; i < n; i++) { const a = (i + o) / n * Math.PI * 2; P.push([Math.sin(a) * Math.cos(lut), Math.sin(lut), Math.cos(a) * Math.cos(lut), d]); } };
+  krans(8, 0, .80, .492); krans(8, .5, .52, .520); krans(8, 0, -.62, .442); krans(8, .5, -.86, .432);
+  for (const p of P) { const n = new T.Vector3(...p), a = Math.abs(n.y) > .9 ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 1, 0), u = a.clone().cross(n).normalize(), v = n.clone().cross(u); let q = [[-3, -3], [3, -3], [3, 3], [-3, 3]].map(([x, y]) => n.clone().multiplyScalar(p[3]).addScaledVector(u, x).addScaledVector(v, y));
+    for (const r of P) { if (r === p) continue; const m = new T.Vector3(...r), ny = []; q.forEach((A, i) => { const C = q[(i + 1) % q.length], da = m.dot(A) - r[3], dc = m.dot(C) - r[3]; if (da <= 0) ny.push(A); if (da * dc < 0) ny.push(A.clone().lerp(C, da / (da - dc))); }); q = ny; if (q.length < 3) break; }
+    for (let i = 1; i < q.length - 1; i++) for (const k of [q[0], q[i], q[i + 1]]) L.push([k, n]); }
+  jg = new T.BufferGeometry(); jg.setAttribute('position', new T.Float32BufferAttribute(L.flatMap(([k]) => k.toArray()), 3)); jg.setAttribute('normal', new T.Float32BufferAttribute(L.flatMap(([, n]) => n.toArray()), 3)); jg.userData.P = P.map(p => new T.Vector4(...p)); }
+export function juvel(c = '#5fe0ff', s = 1) {
+  if (!jg) juvelform(); let m = JM.get(c); if (!m) JM.set(c, m = new T.ShaderMaterial({ uniforms: { uP: { value: jg.userData.P }, uC: { value: new T.Color(c) } },
+    vertexShader: 'varying vec3 vO;varying vec3 vE;varying vec3 vN;varying mat3 vR;void main(){vO=position;vN=normal;mat3 r=mat3(modelMatrix);float k=dot(r[0],r[0]);vR=r/sqrt(k);vE=transpose(r)*(cameraPosition-modelMatrix[3].xyz)/k;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform vec4 uP[33];uniform vec3 uC;varying vec3 vO;varying vec3 vE;varying vec3 vN;varying mat3 vR;
+    float ruta(vec3 d,vec3 l,float a,float b){return smoothstep(a,b,dot(d,normalize(l)));}
+    vec3 himmel(vec3 o){vec3 d=normalize(vR*o);vec3 c=mix(vec3(.16,.15,.24),vec3(.95,1.,1.08),smoothstep(-.5,.9,d.y));c+=2.6*ruta(d,vec3(.45,.75,.55),.90,.94);c+=1.7*ruta(d,vec3(-.75,.35,.55),.93,.96);c+=1.2*ruta(d,vec3(.2,.1,-1.),.86,.93);c+=.9*ruta(d,vec3(.8,-.3,-.4),.90,.95);return c;}
+    void main(){vec3 n=normalize(vN),v=normalize(vO-vE);float F=.07+.93*pow(clamp(1.+dot(v,n),0.,1.),5.);vec3 ut=himmel(reflect(v,n))*F,d=refract(v,n,1./1.9),p=vO,farg=vec3(1.);float w=1.-F,L=0.;vec3 dov=(1.12-uC)*2.1;
+      for(int b=0;b<4;b++){float t=9.;vec3 m=vec3(0.,1.,0.);for(int i=0;i<33;i++){float a=dot(uP[i].xyz,d);if(a>.0001){float q=(uP[i].w-dot(uP[i].xyz,p))/a;if(q<t){t=q;m=uP[i].xyz;}}}t=max(t,0.);p+=d*t;L+=t;farg=exp(-dov*L);vec3 r=refract(d,-m,1.9);if(dot(r,r)>.01){float f=.07+.93*pow(clamp(1.-dot(r,m),0.,1.),5.);ut+=himmel(r)*farg*w*(1.-f);w*=f;}d=reflect(d,m);}
+      ut+=himmel(d)*farg*w+uC*.10;gl_FragColor=vec4(ut,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` })); const g = nat(jg, m); g.scale.setScalar(s); return g;
+}
 // Krokodilens huvud med käkar som öppnas
 export function krokodil() { const g = new T.Group(), v = new T.Group(); g.u = ting('krokU'); g.o = ting('krokO'); v.add(g.u, g.o); g.add(v); g.vand = v; g.gap = a => { g.u.rotation.z = -a * .5; g.o.rotation.z = a * .5; }; g.gap(.55); return g; }
 // Ljus till tårtan
