@@ -2,7 +2,7 @@
 import * as T from '../lib/three.js';
 import { FARDIG } from './figurer.js';
 import { LJ } from './ljud.js';
-import { hamtaYta } from './yta.js';
+import { hamtaYta, slappYta } from './yta.js';
 // Figurer med ny, färdigmålad yta. De hämtas tillsammans med modellerna och ersätter de gamla.
 const NYA = { bas: ['hero', 'barn'], ang: ['triceratops'], hav: ['plesiosaurus'], vulkan: ['ankylosaurus'], is: ['mammut'], bond: ['parasaurolophus'], stad: ['velociraptor'], djungel: ['brachiosaurus'], spok: ['pteranodon'], grotta: ['spinosaurus'], rymd: ['rymddino'], slott: ['drake'], godis: ['stegosaurus'] };
 
@@ -19,7 +19,10 @@ function geometri(h, B) {
 }
 // Hämtar en fil och berättar hur långt den har kommit
 async function hamta(f, vid) { const r = await fetch(f); if (!r.ok) throw Error(f + ' ' + r.status); const tot = +r.headers.get('content-length') || 0; if (!r.body || !vid) return r.json(); const l = [], d = r.body.getReader(); let n = 0; for (; ;) { const { done, value } = await d.read(); if (done) break; l.push(value); n += value.length; vid(n, tot); } return JSON.parse(await new Blob(l).text()); }
-export const modeller = (id, vid) => { const f = 'modell/' + id + '.json'; if (!redan.has(f)) redan.set(f, (async () => { try { const nya = Promise.all((NYA[id] || []).map(n => hamtaYta(n, FARDIG))), j = await hamta(f, vid), B = await packaUpp(j.z); await nya; for (const k in j.h) if (!FARDIG.has(k)) FARDIG.set(k, () => geometri(j.h[k], B)); return true; } catch { return false; } })()); return redan.get(f); };
+const gamla = new Map(); // de äldre formerna, om en ny bild inte går att hämta
+export const modeller = (id, vid, liten) => { const f = 'modell/' + id + '.json'; if (!redan.has(f)) redan.set(f, (async () => { try { const j = await hamta(f, vid), B = await packaUpp(j.z); for (const k in j.h) { gamla.set(k, () => geometri(j.h[k], B)); if (!FARDIG.has(k)) FARDIG.set(k, gamla.get(k)); } return true; } catch { return false; } })()); return Promise.all([redan.get(f), ...(NYA[id] || []).map(n => hamtaYta(n, FARDIG, null, liten))]).then(l => l[0]); };
+// Släpper dinosaurierna från andra världar, så att minnet räcker på äldre plattor
+export const slappDjur = (...behall) => { for (const [v, l] of Object.entries(NYA)) if (v !== 'bas' && !behall.includes(v)) for (const n of l) slappYta(n, FARDIG, gamla.get(n)); };
 // Kläder och saker till spelen hämtas när de behövs. Saknas en fil används den enklare formen.
 export const saker = (...l) => Promise.all(l.flat().map(n => hamtaYta('ting-' + n, FARDIG)));
 export const roster = (id, vid) => { const f = 'ljud/' + id + '.json'; if (!redan.has(f)) redan.set(f, (async () => { try { const j = await hamta(f, vid); Object.assign(LJ.sp, { ...j.sp, ...(window.JAG?.sp || {}) }); Object.assign(LJ.ph, j.ph || {}); return true; } catch { redan.delete(f); return false; } })()); return redan.get(f); };

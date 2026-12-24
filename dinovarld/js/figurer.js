@@ -25,7 +25,7 @@ const LOCK = { hero: '#b87a48' };
 // ---------- Skelett och rörelser ----------
 const B0 = new Map(); // färdiga nät, så att samma figur kan användas på flera ställen
 export const FARDIG = new Map(); // nät som laddats färdiga från fil
-export function natFor(id, def) { if (!B0.has(id)) { const f = FARDIG.get(id); let g = f && f(); if (!g) { const l = new Lera({ k: def.k || .12 }); def.lera(l, Object.fromEntries(def.ben.map((b, i) => [b[0], i]))); g = l.bygg({ cell: def.cell || .05, ben: def.ben, led: def.led || .1, mjuk: def.mjuk || .022, mala: def.mala, skugga: def.skugga || '#6a4a9c' }); } B0.set(id, g); } return B0.get(id); }
+export function natFor(id, def) { const f = FARDIG.get(id); if (!B0.has(id) || B0.get(id).userData.fran !== f) { let g = f && f(); if (!g) { const l = new Lera({ k: def.k || .12 }); def.lera(l, Object.fromEntries(def.ben.map((b, i) => [b[0], i]))); g = l.bygg({ cell: def.cell || .05, ben: def.ben, led: def.led || .1, mjuk: def.mjuk || .022, mala: def.mala, skugga: def.skugga || '#6a4a9c' }); } g.userData.fran = f; B0.set(id, g); } return B0.get(id); } // ett nyare nät ersätter det gamla
 
 // Munnen är en egen tunn bit som formas exakt efter ansiktet. Den kan öppnas och stängas.
 export function munFor(id, def) {

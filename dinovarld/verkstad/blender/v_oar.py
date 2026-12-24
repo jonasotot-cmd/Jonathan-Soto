@@ -10,6 +10,7 @@ VY = {f'{v}-l': _k for v in VID}; VY.update({f'moln{i}-l': dict(p=tuple(19.9 * n
 # Lockets färg, bergets två färger, hur långt locket hänger ner och hur ojämnt
 LOCK = dict(ang=('#3f6f24', '#669a38', '#7a5a42', '#a8845e'), hav=('#ecd6a0', '#f8e8c0', '#a5825a', '#d3b184'), vulkan=('#6a4a5e', '#8f6c7e', '#3c2c3a', '#6a5262'), bond=('#6a8a30', '#97b048', '#7a5a42', '#a8845e'), godis=('#ff9ccb', '#ffc4e2', '#7a4a2e', '#a86a42'), stad=('#c9c2b8', '#e2dcd0', '#7d7884', '#aaa4b0'), djungel=('#286a2c', '#4a9238', '#6a5a40', '#948058'), spok=('#6a58a8', '#8f7ccc', '#453a64', '#6e6292'), grotta=('#5f5cb0', '#8a86d8', '#3f3d72', '#6e6aa8'), rymd=('#b4acd4', '#d6d0ee', '#6a6490', '#9a94bc'), slott=('#4a7f2c', '#7aac42', '#8f8294', '#c0b4c2'), **{'is': ('#eaf3ff', '#ffffff', '#6f8fb8', '#a8c4e4')})
 R0 = 2.95
+VY['appletrad-l'] = dict(p=(0, 4.6, 21.), m=(0, 2.35, 0), hx=.112, hy=.130)
 def ytan(vy):  # höjden på ovansidan
     def h(x, z):
         x, z = np.asarray(x, float), np.asarray(z, float); y = .05 * fbm(x * .9 + 3, 1, z * .9, 3)
@@ -49,6 +50,7 @@ def bygg(vy, hog):
             for a, b, c, q in K: e = np.sqrt((X - a) ** 2 + (Y - b) ** 2 + (Z - c) ** 2) - q; h = np.maximum(.13 - np.abs(d - e), 0) / .13; d = np.minimum(d, e) - h * h * .13 * .25
             return np.maximum(d - .035 * (1 - np.abs(fbm(X * 2.4, Y * 2.4, Z * 2.4, 3))), -(Y + .55) - .05 * brus(X * 2, 1., Z * 2))
         falt_nat(f, (-4.9, -.8, -2.7), (4.9, 2.2, 2.7), .055, molnmat('#ffffff', .07, '#8fb2f0'), 'moln'); return
+    if vy == 'appletrad': lagg(satt(trad(lovmat(('#2f7a26', '#5f9f34', '#b4dc62')), barkmat(), 4.3, 2.0, 34000, .15, 'apple', 16, platt=.92, stamr=.26), (0, 0, 0))); return
     V = importlib.import_module('v_' + vy); h = klumpen(vy); globals()['o_' + vy](h, V)
 def o_ang(h, V):
     fri_ = lambda x, z: steg(1., 1.15, np.maximum(np.abs(x + 1.0) / 1.15, np.abs(z + 1.25) / .92)); graset(h, (.10, .22), ('#33662a', '#79a53a', '#cdd98a'), 620, fri_); V.stuga((-1.0, .0, -1.25), .22, .54); l1, b1 = lovmat(('#33691f', '#5f9632', '#b0ce5c')), barkmat(); stallut(trad(l1, b1, 2.5, 1.05, 15000, .11, 'tr', 9, stamr=.15), h, 1.45, -1.35); stallut(buske(l1, .42, 2600, .07), h, .35, -1.9); stallut(buske(l1, .34, 2200, .065), h, -2.35, -.35)
