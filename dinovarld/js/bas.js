@@ -64,8 +64,9 @@ export async function at(o, d = .55) { inteTryck(o); o.userData.fri = 1; B.hero.
 
 // ---------- Frågor ----------
 // Handen visar vad man kan göra när ingen har tryckt på en stund. Sedan hörs frågan igen.
-export function hjalp(f, { t = 6, tal: nt = 2 } = {}) {
-  let h = null, fr = M.t, up = 0; B.tips.add(f); const av = varje(() => { const q = M.t - Math.max(M.senast || 0, fr), m = q > t ? f() : null; if (m && !h) { h = bild('_hand', 1); h.userData.m.material = h.userData.m.material.clone(); h.userData.m.material.depthTest = false; h.userData.m.renderOrder = 60; scen.add(h); } if (!m && h) { h.removeFromParent(); h = null; } if (h) { const p = m.isObject3D ? m.getWorldPosition(V()) : m.clone(), d = kam.position.distanceTo(p); p.lerp(kam.position, .12); h.position.copy(p).add(V(.12, -.075 * d - Math.abs(Math.sin(M.t * 4)) * .3, 0)); h.quaternion.copy(kam.quaternion); h.scale.setScalar(d * .095); } if (q > t + 5 && up < nt) { up++; fr = M.t; M.senast = M.t - t; igen(); } });
+// vinkel(m) kan ge en lutning, så att handen kommer från sidan i stället för nerifrån.
+export function hjalp(f, { t = 6, tal: nt = 2, vinkel } = {}) {
+  let h = null, vr = 0, fr = M.t, up = 0; B.tips.add(f); const av = varje(() => { const q = M.t - Math.max(M.senast || 0, fr), m = q > t ? f() : null; if (m && !h) { h = bild('_hand', 1); h.userData.m.material = h.userData.m.material.clone(); h.userData.m.material.depthTest = false; h.userData.m.renderOrder = 60; scen.add(h); vr = vinkel?.(m) || 0; } if (!m && h) { h.removeFromParent(); h = null; } if (h) { const p = m.isObject3D ? m.getWorldPosition(V()) : m.clone(), d = kam.position.distanceTo(p); p.lerp(kam.position, .12); const l = .075 * d + Math.abs(Math.sin(M.t * 4)) * .3; h.position.copy(p).add(V(.12 * Math.cos(vr) + l * Math.sin(vr), .12 * Math.sin(vr) - l * Math.cos(vr), 0)); h.quaternion.copy(kam.quaternion); if (vr) h.rotateZ(vr); h.scale.setScalar(d * .095); } if (q > t + 5 && up < nt) { up++; fr = M.t; M.senast = M.t - t; igen(); } });
   const slut = () => { av(); h?.removeFromParent(); B.stad.delete(slut); B.tips.delete(f); }; return stada(slut);
 }
 // Väntar tills rätt sak är vald. Fel svar gör uppgiften lättare i stället för att ta slut.
