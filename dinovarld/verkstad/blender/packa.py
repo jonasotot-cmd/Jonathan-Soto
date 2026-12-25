@@ -11,7 +11,19 @@ def FOTO():
     for r in open(f'v_{varld}.py').read().split('\n'):
         if r.startswith('FOTO'): exec(r, g)
     vy = namn.split('-')[1] if '-' in namn else ''; f = dict(g['FOTO']); f.update(g.get('FOTO_' + vy, {})); return f
-J = json.load(open(f'data/{namn}.json')); P = foto.las(f'ra/{namn}.exr'); F = FOTO(); s = foto.framkalla(P, **F); b = int(sys.argv[3]) if len(sys.argv) > 3 else s.shape[1]
+def oppning(P):  # dagsljus genom hålet i grottans vägg: himmel, kullar och ett sken på stenen runt om
+    from scipy.ndimage import label
+    m = ~(np.nan_to_num(P['Depth'], nan=1e9, posinf=1e9) < 900); lab, n = label(m); C = P['Combined'].copy(); h, w = m.shape; k = w / 2400
+    for i in range(1, n + 1):
+        y, x = np.nonzero(lab == i)
+        if len(y) < w * h * 1e-4: continue
+        gammal = np.median(C[y, x], 0); Y, X = np.mgrid[0:h, 0:w].astype(np.float32); t = np.clip((Y - y.min()) / max(1, y.max() - y.min()), 0, 1)[..., None]; u = (X - x.min()) / max(1, y.max() - y.min())
+        ny = foto.lin('#8fd0ff') * .62 * (1 - t) + foto.lin('#ffe6ae') * .95 * t; kulle = lambda bas, a, f, p: np.clip((t[..., 0] - (bas - a * np.sin(u * f + p))) * (y.max() - y.min()) / (3 * k), 0, 1)[..., None]
+        for bas, a, f, p, c, s_ in ((.7, .07, 2.6, .4, '#b9dc9c', .62), (.86, .06, 3.7, 2., '#8cc76a', .55)): q = kulle(bas, a, f, p); ny = ny * (1 - q) + foto.lin(c) * s_ * q
+        v = np.clip(gaussian_filter((lab == i).astype(np.float32), .75 * k), 0, 1); C = C + v[..., None] * (ny - gammal); P['Mist'] = P['Mist'] * (1 - v)
+        C = C + (gaussian_filter(v, w * .010) * .30 + gaussian_filter(v, w * .035) * .34)[..., None] * foto.lin('#ffdca8') * (1 - v)[..., None]
+    P['Combined'] = np.maximum(C, 0); return P
+J = json.load(open(f'data/{namn}.json')); P = foto.las(f'ra/{namn}.exr'); P = oppning(P) if varld == 'grotta' and 'Depth' in P else P; F = FOTO(); s = foto.framkalla(P, **F); b = int(sys.argv[3]) if len(sys.argv) > 3 else s.shape[1]
 im = Image.fromarray((np.clip(s, 0, 1) * 255 + .5).astype(np.uint8)); im = im if b == s.shape[1] else im.resize((b, round(b * s.shape[0] / s.shape[1])), Image.LANCZOS); im.save(f'{ut}/{namn}.webp', quality=kval, method=6)
 h, w = s.shape[:2]; nx, ny = J['nx'], J['ny']; yy, xx = np.meshgrid(np.linspace(0, h - 1, ny), np.linspace(0, w - 1, nx), indexing='ij'); prov = lambda a: map_coordinates(a, [yy, xx], order=1, mode='nearest')
 D = np.minimum(np.nan_to_num(P['Depth'], nan=1e4, posinf=1e4), 240.); k = max(3, int(w / 900 * 3) | 1); D = prov(median_filter(D, k)) if k <= 9 else prov(median_filter(D[::2, ::2], 5).repeat(2, 0).repeat(2, 1)[:h, :w])

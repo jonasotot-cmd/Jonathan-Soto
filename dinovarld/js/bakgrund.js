@@ -30,8 +30,10 @@ function materialet(bild, j) {
   }; m.customProgramCacheKey = () => 'bakgrund'; return m;
 }
 // Ljuset runt scenen, så att figurerna lyses upp av just den här världen
-function omljus(j) {
-  if (!j.env) return null; const e = b64(j.env), n = e.length / 4, d = new Uint16Array(n * 4); for (let i = 0; i < n; i++) { const k = 2 ** (e[i * 4 + 3] - 128) / 255; for (let a = 0; a < 3; a++) d[i * 4 + a] = T.DataUtils.toHalfFloat(e[i * 4 + a] * k); d[i * 4 + 3] = 15360; }
+// Mörka världar har starkt färgat ljus. Där görs ljuset på figurerna lite vitare och ljusare, så att ansikten och kort syns bra.
+const RATT = { grotta: { matt: .5, envk: 1.4, fyll: .5, solk: 1.25, sol: [-.42, .74, .53], farg: '#fff0dc' }, spok: { matt: .42, envk: 1.2, farg: '#e4e2ff' } };
+function omljus(j, matt = 0) {
+  if (!j.env) return null; const e = b64(j.env), n = e.length / 4, d = new Uint16Array(n * 4); for (let i = 0; i < n; i++) { const k = 2 ** (e[i * 4 + 3] - 128) / 255, c = [0, 1, 2].map(a => e[i * 4 + a] * k), l = c[0] * .2126 + c[1] * .7152 + c[2] * .0722; for (let a = 0; a < 3; a++) d[i * 4 + a] = T.DataUtils.toHalfFloat(c[a] + (l - c[a]) * matt); d[i * 4 + 3] = 15360; }
   const t = new T.DataTexture(d, 64, 32, T.RGBAFormat, T.HalfFloatType); t.mapping = T.EquirectangularReflectionMapping; t.magFilter = t.minFilter = T.LinearFilter; t.wrapS = T.RepeatWrapping; t.needsUpdate = true; pm ??= new T.PMREMGenerator(R); const r = pm.fromEquirectangular(t); t.dispose(); return r;
 }
 // Hämtar en bild och dess data. Svarar sant om den gick att hämta.
@@ -61,9 +63,9 @@ export function visaBakgrund(id, vy) {
   const b = klara.get(namnet(id, vy)); if (!b) { doljBakgrund(); return null; } if (nu && nu !== b) nu.o.removeFromParent(); nu = b; b.sen = M.t; scen.add(b.o); tand(b); return b;
 }
 function tand({ j, ...b }) {
-  const [x, y, z, farg, styrka] = j.sol || [.5, .7, .5, '#ffffff', 3], s = ljus.sol, l = nu.j.vid ||= { spel: [0, 0, 0, 9], karta: [0, 1.5, -6, 17] }[nu.n.split('-')[1]] || [0, 0, 0, 10], m = V(l[0], l[1], l[2]); nu.env ??= omljus(j);
-  s.target.position.copy(m); s.target.updateMatrixWorld(); s.position.set(x, y, z).multiplyScalar(26).add(m); s.color.set(farg); s.intensity = styrka * (j.ex || 1) * (j.solk ?? 1); Object.assign(s.shadow.camera, { left: -l[3], right: l[3], top: l[3], bottom: -l[3], near: 1, far: 60 }); s.shadow.camera.updateProjectionMatrix();
-  if (nu.env) { scen.environment = nu.env.texture; scen.environmentIntensity = j.envk ?? 1; ljus.fyll.intensity = j.fyll ?? .25; } scen.fog = new T.Fog(j.dis || '#cfe0f0', 40, 300);
+  const r = RATT[nu.n.split('-')[0]] || {}, [, , , farg, styrka] = j.sol || [0, 0, 0, '#ffffff', 3], [x, y, z] = r.sol || j.sol || [.5, .7, .5], s = ljus.sol, l = nu.j.vid ||= { spel: [0, 0, 0, 9], karta: [0, 1.5, -6, 17] }[nu.n.split('-')[1]] || [0, 0, 0, 10], m = V(l[0], l[1], l[2]); nu.env ??= omljus(j, r.matt);
+  s.target.position.copy(m); s.target.updateMatrixWorld(); s.position.set(x, y, z).multiplyScalar(26).add(m); s.color.set(r.farg || farg); s.intensity = styrka * (j.ex || 1) * (r.solk ?? 1); Object.assign(s.shadow.camera, { left: -l[3], right: l[3], top: l[3], bottom: -l[3], near: 1, far: 60 }); s.shadow.camera.updateProjectionMatrix();
+  if (nu.env) { scen.environment = nu.env.texture; scen.environmentIntensity = r.envk ?? 1; ljus.fyll.intensity = r.fyll ?? .25; } scen.fog = new T.Fog(j.dis || '#cfe0f0', 40, 300);
 }
 export function doljBakgrund() { if (!nu) return; nu.o.removeFromParent(); nu = null; const s = ljus.sol; s.target.position.set(0, 0, 0); s.target.updateMatrixWorld(); Object.assign(s.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 50 }); s.shadow.camera.updateProjectionMatrix(); scen.environmentIntensity = .72; }
 // När grafiken har varit borta måste ljuset räknas om
