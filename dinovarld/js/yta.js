@@ -2,6 +2,7 @@
 // Gör också skuggorna mjuka utan prickar och ritar ögon med djup.
 import * as T from '../lib/three.js';
 import { TID } from './lera.js';
+import { hamtaData, hamtaBildfil } from './paket.js';
 
 // Mjuka skuggor utan korn: 7 × 7 punkter i sexton hämtningar i stället för fem slumpade
 { const C = T.ShaderChunk, a = 'float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;', i = C.shadowmap_pars_fragment.indexOf(a), j = C.shadowmap_pars_fragment.indexOf('* 0.2;', i); if (i > 0 && j > 0) C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.slice(0, i) + `vec2 sp=shadowCoord.xy*shadowMapSize,bp=floor(sp+.5);float s=sp.x+.5-bp.x,t=sp.y+.5-bp.y;bp=(bp-.5)*texelSize;
@@ -21,7 +22,7 @@ function geometri(h, B) {
   if (h.z) { const Z = new Float32Array(n); for (let i = 0; i < n; i++) Z[i] = B[o++]; g.setAttribute('zon', new T.BufferAttribute(Z, 1)); }
   g.setIndex(new T.BufferAttribute(I, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
 }
-async function bitmap(f, storlek) { const r = await fetch(f); if (!r.ok) throw Error(f + ' ' + r.status); const b = await r.blob(), o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; try { return await createImageBitmap(b, storlek ? { ...o, resizeWidth: storlek, resizeHeight: storlek, resizeQuality: 'high' } : o); } catch { return createImageBitmap(b); } }
+async function bitmap(fil, storlek) { const b = await fil, o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; try { return await createImageBitmap(b, storlek ? { ...o, resizeWidth: storlek, resizeHeight: storlek, resizeQuality: 'high' } : o); } catch { return createImageBitmap(b); } }
 const fast = t => { t.flipY = false; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
 // Strukturbilden ligger som fyra gråa rutor: lutning i två led, skugga och blankhet. De läggs ihop till en bild med fyra kanaler.
 function ihop(b) { const S = b.width >> 1, k = document.createElement('canvas'); k.width = k.height = S; const x = k.getContext('2d', { willReadFrequently: true }), ut = new Uint8Array(S * S * 4); for (let q = 0; q < 4; q++) { x.drawImage(b, (q & 1) * S, (q >> 1) * S, S, S, 0, 0, S, S); const d = x.getImageData(0, 0, S, S).data; for (let i = 0; i < S * S; i++) ut[i * 4 + q] = d[i * 4 + 1]; } const t = new T.DataTexture(ut, S, S, T.RGBAFormat, T.UnsignedByteType); return fast(t); }
@@ -33,7 +34,7 @@ const sma = new Set();
 export function slappYta(id, FARDIG, gammal) { if (!redan.has(id) || !FARDIG.has(id)) return; const g = FARDIG.get(id)(), y = g.userData.yta; if (!y) return; redan.delete(id); sma.delete(id); for (const [k, m] of matt) if (k.startsWith(id + ',')) { m.dispose(); matt.delete(k); } y.f.dispose(); y.f.image?.close?.(); y.n.dispose(); g.dispose(); if (gammal) FARDIG.set(id, gammal); else FARDIG.delete(id); }
 export function hamtaYta(id, FARDIG, vid, liten) {
   if (sma.has(id) && !liten) slappYta(id, FARDIG); if (liten && !redan.has(id)) sma.add(id);
-  if (!redan.has(id)) redan.set(id, (async () => { try { const [j, f, n] = await Promise.all([fetch(`figur/${id}.json`).then(r => { if (!r.ok) throw Error(id + ' ' + r.status); return r.json(); }), bitmap(`figur/${id}-f.webp`, liten && 512), bitmap(`figur/${id}-n.webp`, liten && 1024)]), mask = j.h.ma ? await bitmap(`figur/${id}-m.webp`) : null, B = await packaUpp(j.z), g = geometri(j.h, B), F = fast(mask ? medMask(f, mask) : new T.Texture(f)); F.colorSpace = T.SRGBColorSpace; g.userData.yta = { id, f: F, n: ihop(n), mun: !!j.h.mun, me: !!j.h.me }; n.close?.(); if (mask) { mask.close?.(); f.close?.(); } FARDIG.set(id, () => g); vid?.(); return true; } catch (e) { redan.delete(id); console.warn('figur', id, String(e)); return false; } })()); return redan.get(id);
+  if (!redan.has(id)) redan.set(id, (async () => { try { const j = await hamtaData(`figur/${id}.json`), del = k => hamtaBildfil(j, k, `figur/${id}-${k}.webp`), [f, n, mask] = await Promise.all([bitmap(del('f'), liten && 512), bitmap(del('n'), liten && 1024), j.h.ma ? bitmap(del('m')) : null]), B = await packaUpp(j.z), g = geometri(j.h, B), F = fast(mask ? medMask(f, mask) : new T.Texture(f)); F.colorSpace = T.SRGBColorSpace; g.userData.yta = { id, f: F, n: ihop(n), mun: !!j.h.mun, me: !!j.h.me }; n.close?.(); if (mask) { mask.close?.(); f.close?.(); } FARDIG.set(id, () => g); vid?.(); return true; } catch (e) { redan.delete(id); console.warn('figur', id, String(e)); return false; } })()); return redan.get(id);
 }
 
 // ---------- Yta ----------

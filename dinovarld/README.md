@@ -20,6 +20,7 @@ Sidan behöver en webbserver, till exempel `python3 -m http.server` i den här m
 | `js/app.js` | Start, karta, världar, garderob, dinopark, räknare och vuxensida |
 | `js/motor.js`, `js/lera.js`, `js/varldar.js`, `js/figurer.js`, `js/ting.js` | Grafiken |
 | `js/spara.js` | Sparar framstegen |
+| `js/paket.js` | Hämtar bilderna till figurer och utsikter, från egna filer eller ur en ihoplagd fil |
 | `varld/` | Världarna och kartorna: ritade bilder med djup, så att de rör sig lite när kameran gör det. Saknas de byggs världen i webbläsaren. |
 | `figur/` | Dinosaurierna, barnets figur, kläderna och sakerna: nät, färg och ytstruktur. |
 | `bild/` | Små bilder av sakerna, till korten. |

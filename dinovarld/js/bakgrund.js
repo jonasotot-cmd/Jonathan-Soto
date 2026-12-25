@@ -2,6 +2,7 @@
 import * as T from '../lib/three.js';
 import { M, V, scen, R, ljus, K } from './motor.js';
 import { TID } from './lera.js';
+import { hamtaData, hamtaBildfil } from './paket.js';
 
 const filer = new Map(), klara = new Map(); let nu = null, pm = null; const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 export const BILDER = new Set(); // de bilder som finns, fylls i av varldar.js
@@ -39,7 +40,7 @@ function omljus(j, matt = 0) {
 // Hämtar en bild och dess data. Svarar sant om den gick att hämta.
 export function hamtaBakgrund(id, vy) {
   const n = namnet(id, vy); if (!BILDER.has(id + '-' + vy)) return Promise.resolve(false);
-  if (!filer.has(n)) filer.set(n, (async () => { try { const [j, t] = await Promise.all([fetch(`varld/${n}.json`).then(r => { if (!r.ok) throw Error(n + ' ' + r.status); return r.json(); }), hamtaBild(`varld/${n}.webp`)]); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.MirroredRepeatWrapping; t.anisotropy = 4; const o = new T.Mesh(natet(j), materialet(t, j)); o.receiveShadow = true; o.frustumCulled = false; o.renderOrder = -9; R.initTexture(t); klara.set(n, { n, j, t, o, sen: M.t }); stada(); return true; } catch (e) { filer.delete(n); console.warn('bakgrund', n, String(e)); return false; } })());
+  if (!filer.has(n)) filer.set(n, (async () => { try { const j = await hamtaData(`varld/${n}.json`), u = URL.createObjectURL(await hamtaBildfil(j, 'b', `varld/${n}.webp`)), t = await hamtaBild(u).finally(() => URL.revokeObjectURL(u)); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.MirroredRepeatWrapping; t.anisotropy = 4; const o = new T.Mesh(natet(j), materialet(t, j)); o.receiveShadow = true; o.frustumCulled = false; o.renderOrder = -9; R.initTexture(t); klara.set(n, { n, j, t, o, sen: M.t }); stada(); return true; } catch (e) { filer.delete(n); console.warn('bakgrund', n, String(e)); return false; } })());
   return filer.get(n);
 }
 // Kartans öar och moln och träden vid banan: ritade bilder med genomskinlig kant
