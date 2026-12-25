@@ -106,7 +106,7 @@ function vatten({ c1, c2, skum = '#ffffff', R = 8.4, y = -.35, dimma, z0 = -6, g
 }
 const strandR = (x, z, z0 = -6) => { const a = Math.atan2(x, z - z0); return Math.hypot(x * .72, z - z0) - S(a * 3) * .7 - S(a * 5 + 1) * .35; };
 // Små djur: fjärilar och fåglar med vingar
-function fjarilar(g, n, farger, o = {}) { const L = []; for (let i = 0; i < n; i++) { const f = bild('_fjaril', .5 * (o.s || 1)); f.userData.m.material = new T.MeshBasicMaterial({ map: f.userData.m.material.map, color: farger[i % farger.length], transparent: true, alphaTest: .1, side: T.DoubleSide, toneMapped: false }); Object.assign(f.userData, { f: slump(9), x: slump(-6.5, 6.5), z: slump(-7, 1), y: slump(1.4, 3.6) }); g.add(f); L.push(f); } return () => { for (const f of L) { const u = f.userData, t = M.t * .5 + u.f; f.scale.x = .35 + Math.abs(S(M.t * 11 + u.f)) * .65; f.position.set(u.x + S(t) * 2.2, u.y + S(t * 2.3) * .5 + S(M.t * 11 + u.f) * .04, u.z + C(t * .8) * 1.8); f.rotation.z = C(t) * .35; } }; }
+function fjarilar(g, n, farger, o = {}) { const L = []; for (let i = 0; i < n; i++) { const f = bild('_fjaril', .5 * (o.s || 1)); f.userData.m.material = new T.MeshBasicMaterial({ map: f.userData.m.material.map, color: new T.Color('#ffffff').lerp(new T.Color(farger[i % farger.length]), .45), transparent: true, alphaTest: .1, side: T.DoubleSide, toneMapped: false }); Object.assign(f.userData, { f: slump(9), x: slump(-6.5, 6.5), z: slump(-7, 1), y: slump(1.4, 3.6) }); g.add(f); L.push(f); } return () => { for (const f of L) { const u = f.userData, t = M.t * .5 + u.f; f.scale.x = .35 + Math.abs(S(M.t * 11 + u.f)) * .65; f.position.set(u.x + S(t) * 2.2, u.y + S(t * 2.3) * .5 + S(M.t * 11 + u.f) * .04, u.z + C(t * .8) * 1.8); f.rotation.z = C(t) * .35; } }; }
 const damm = (takt, f) => { let n = 0; return dt => { if (M.lugn) return; n += dt * takt; while (n > 1) { n--; f(); } }; };
 
 // Istäcke med repor och vit kant
@@ -163,7 +163,7 @@ export const STIL = {
   rymd: { him: { topp: '#070a24', mitt: '#1a1850', botten: '#5a3f98', sol: [.5, .5, -.6], solf: '#ffffff', solk: .5, stj: 1.25 }, dim: ['#4a3f88', 30, 95], sol: [6, 9, 7, '#fff6ea', 2.9], fyll: ['#8a9aff', '#8a7fc0', .9], env: ['#3f4aa8', '#c4c0f0', '#8a84b8'], acc: '#5a5af0', bok: ['#ff6b8a', '#ffd23d', '#5fe0ff', '#8aff9a', '#ff9d42', '#c79bff'] },
   slott: { him: { topp: '#5a6be0', mitt: '#ffa8c8', botten: '#ffe9b8', sol: [-.35, .2, -.9], solf: '#ffe0a0', solk: 1.3 }, dim: ['#f5c8d5', 26, 86], sol: [-6, 8, 8, '#ffe2bd', 2.8], fyll: ['#e8d0ff', '#c8b86a', .8], env: ['#b8a8f0', '#ffe8dc', '#b8c878'], acc: '#c9458a', bok: ['#e2354f', '#ff9d1f', '#8a5af0', '#2f8fe0', '#3fae6a', '#ff6fa8'] },
 };
-const MED_BILD = ['ang', 'hav', 'vulkan', 'is', 'bond', 'stad'], EXTRA = ['dal-start', 'dal-skapa', 'dal-park', 'dal-gard', 'hav-ute', 'vulkan-sten', 'is-bana', 'stad-bana', 'rymd-bana'];
+const MED_BILD = ['ang', 'hav', 'vulkan', 'is', 'bond', 'stad', 'djungel', 'spok', 'godis', 'slott', 'rymd'], EXTRA = ['dal-start', 'dal-skapa', 'dal-park', 'dal-gard', 'hav-ute', 'vulkan-sten', 'is-bana', 'stad-bana', 'rymd-bana'];
 // Det som rör sig framför de färdigritade bilderna
 // Fåglar och fladdermöss som flyger förbi. Vingarna rör sig på riktigt.
 let ving = null; function faglar(g, n, { farg = '#ffffff', spets = '#8a94a8', y = [4, 6.5], z = [-16, -8], fart = 2.2, s = .55, slag = 7, bred = 13, glid = .5 } = {}) {

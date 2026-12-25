@@ -66,7 +66,7 @@ def mala(k, fig):
     for j, s in enumerate(B.TY_):
         w = T[:, j]; f = w > .003
         if not f.any(): continue
-        c, h, r = SORTER.get(s, slat)(k, f, fig); C[f] += c * w[f, None]; H[f] += h * w[f]; R[f] += r * w[f]; a = k.pop('_a', None); har_a = har_a or a is not None; al[f] += w[f] * (1. if a is None else a)
+        c, h, r = (np.nan_to_num(np.asarray(q, float), nan=0., posinf=0., neginf=0.) for q in SORTER.get(s, slat)(k, f, fig)); C[f] += c * w[f, None]; H[f] += h * w[f]; R[f] += r * w[f]; a = k.pop('_a', None); har_a = har_a or a is not None; al[f] += w[f] * (1. if a is None else a)
     # skåra där två sorters yta möts, till exempel runt klor och taggar
     g = B.steg(.011, .001, k['D2'] / k['sk']) * fig.get('skara', 1.); H -= .006 * k['sk'] * g; C *= (1 - .3 * g)[:, None]
     if 'sist' in fig: C, H, R = fig['sist'](k, C, H, R, B)

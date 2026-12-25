@@ -1,5 +1,6 @@
 import { DJUR } from './djurform.mjs';
 import { IKONER } from './ikonform.mjs';
+import { ORD } from './ordform.mjs';
 // Finare former för kläderna och sakerna i spelen. ty säger vilket material varje del har (se sakyta.py).
 const PI = Math.PI, S = Math.sin, C = Math.cos; let fr = 7; const r_ = (a, b) => { fr = (fr * 16807) % 2147483647; return a + (b - a) * (fr / 2147483647); };
 const runt = (n, f) => { for (let i = 0; i < n; i++) f(i / n * PI * 2, i); };
@@ -42,4 +43,5 @@ export const SAKER = {
   disk: [l => { l.b([0, .5, -.02], [1.66, .48, .48], .04, { c: '#f3e2c4', ty: 'tra' }); for (let i = 0; i < 10; i++) l.b([-1.53 + i * .34, .5, .50], [.158, .47, .055], .035, { c: i % 2 ? '#ffffff' : '#e8405c', k: .006, ty: 'tra' }); l.b([0, .08, .54], [1.72, .075, .075], .03, { c: '#ffffff', k: .01, ty: 'tra' }); for (let i = 0; i < 3; i++) l.b([0, 1.05, -.40 + i * .44], [1.86, .075, .213], .035, { c: ['#c98f52', '#d39a5c', '#c08548'][i], k: .006, ty: 'tra' }); for (const s of [-1, 1]) { l.c([s * 1.6, 1, -.4], [s * 1.6, 3, -.4], .08, .08, { c: '#fff6e6', k: .02, ty: 'tra' }).c([s * 1.6, 1, .48], [s * 1.6, 2.8, .62], .06, .06, { c: '#fff6e6', k: .02, ty: 'tra' }); } for (let i = 0; i < 10; i++) { const x = -1.755 + i * .39, c = i % 2 ? '#ffffff' : '#e8405c'; l.b([x, 3.05, 0], [.199, .055, .87], .03, { c, k: .02, rot: [.28, 0, 0], ty: 'duk2' }).e([x, 2.80, .84], [.196, .21, .055], { c, k: .02, ty: 'duk2' }); } l.b([0, 3.07, .02], [1.95, .018, .82], .01, { c: '#d8c8b0', k: .01, rot: [.28, 0, 0], ty: 'duk2' }); }, { cell: .046 }],
   ...DJUR,
   ...IKONER,
+  ...ORD,
 };

@@ -24,5 +24,8 @@ export const modeller = (id, vid, liten) => { const f = 'modell/' + id + '.json'
 // Släpper dinosaurierna från andra världar, så att minnet räcker på äldre plattor
 export const slappDjur = (...behall) => { for (const [v, l] of Object.entries(NYA)) if (v !== 'bas' && !behall.includes(v)) for (const n of l) slappYta(n, FARDIG, gamla.get(n)); };
 // Kläder och saker till spelen hämtas när de behövs. Saknas en fil används den enklare formen.
-export const saker = (...l) => Promise.all(l.flat().map(n => hamtaYta('ting-' + n, FARDIG)));
+const brukade = new Map(); // i den ordning de senast behövdes
+export const saker = (...l) => Promise.all(l.flat().map(n => { brukade.delete(n); brukade.set(n, 1); return hamtaYta('ting-' + n, FARDIG); }));
+// De som inte har behövts på länge släpps när det blir många. Det som visas nu är alltid kvar.
+export const slappSaker = (behall, hogst = 30) => { for (const n of [...brukade.keys()]) { if (brukade.size <= hogst) return; if (!behall.includes(n)) { brukade.delete(n); slappYta('ting-' + n, FARDIG); } } };
 export const roster = (id, vid) => { const f = 'ljud/' + id + '.json'; if (!redan.has(f)) redan.set(f, (async () => { try { const j = await hamta(f, vid); Object.assign(LJ.sp, { ...j.sp, ...(window.JAG?.sp || {}) }); Object.assign(LJ.ph, j.ph || {}); return true; } catch { redan.delete(f); return false; } })()); return redan.get(f); };

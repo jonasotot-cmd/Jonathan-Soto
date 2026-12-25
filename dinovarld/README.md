@@ -20,7 +20,11 @@ Sidan behöver en webbserver, till exempel `python3 -m http.server` i den här m
 | `js/app.js` | Start, karta, världar, garderob, dinopark, räknare och vuxensida |
 | `js/motor.js`, `js/lera.js`, `js/varldar.js`, `js/figurer.js`, `js/ting.js` | Grafiken |
 | `js/spara.js` | Sparar framstegen |
+| `varld/` | Världarna och kartorna: ritade bilder med djup, så att de rör sig lite när kameran gör det. Saknas de byggs världen i webbläsaren. |
+| `figur/` | Dinosaurierna, barnets figur, kläderna och sakerna: nät, färg och ytstruktur. |
+| `bild/` | Små bilder av sakerna, till korten. |
 | `modell/` | Färdigräknade 3D-modeller. Saknas de räknas de ut i webbläsaren. |
+| `verkstad/` | Skripten som ritade världarna och figurerna. Appen behöver dem inte. |
 | `ljud/` | Inspelat tal. Saknas ett klipp läser enhetens egen röst. |
 
 Barnets namn läses från `jag.js`, som med flit inte ligger här. Utan den heter barnet Mio i spelet.
