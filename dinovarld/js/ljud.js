@@ -24,7 +24,8 @@ async function klipp(id, src, me, v = 1) { try { const a = await avkoda(id, src)
 const enhet = t => new Promise(r => { const v = rost(); if (!v) return r(); const u = new SpeechSynthesisUtterance(t); u.lang = 'sv-SE'; u.rate = .85; u.voice = v; u.onend = u.onerror = () => r(); LJ.vidPrat?.(1.2); setTimeout(r, 7000); speechSynthesis.speak(u); });
 // Dela texten i längsta kända klipp. En text med okända ord läses hel av enhetens röst.
 export function dela(t) { const w = [...t.toLowerCase().matchAll(/([a-zåäö]+)([^a-zåäö]*)/g)], o = []; for (let i = 0, j, k; i < w.length; i = j) { for (j = w.length; j > i; j--) if (LJ.sp[k = w.slice(i, j).map(x => x[1]).join(' ')]) break; if (j === i) { LJ.saknas.add(t); return [{ t, gap: .15 }]; } o.push({ k, gap: /[.,!?]/.test(w[j - 1][2]) ? .22 : .05 }); } return o; }
-// Säger en eller flera texter i följd. Ny text avbryter den gamla.
+// Säger en eller flera texter i följd. Ny text avbryter den gamla. Svaret är sant om allt hann sägas, falskt om något annat tog över:
+// den som säger något i flera steg ska sluta då, annars pratar rösten i mun på sig själv.
 export const saga = (...l) => medan(las(l));
 async function las(l) {
   tystna(); const me = ko; l = l.flat(2).filter(Boolean); if (LJ.test) { for (const t of l) { LJ.logg.push(t); dela(t); } return true; } if (!LJ.pa) { await sover(.35 * l.length); return me === ko; } if (!ac) return false;
@@ -34,7 +35,7 @@ async function las(l) {
 // Språkljudet för en bokstav i ett ord. Egna inspelningar går före.
 export const ljudFor = (ord, i) => { const p = IPA[ord]; if (!p) return ''; const k = p[i] === '-' ? p[i - 1] : p[i]; return k; };
 export const fonem = k => medan(lasLjud(k));
-async function lasLjud(k) { tystna(); const me = ko; if (LJ.test) { LJ.logg.push('/' + k + '/'); if (!LJ.ph[k] && !LJ.egna[k]) LJ.saknas.add('/' + k + '/'); return; } if (!LJ.pa || !ac) return sover(.3); const s = LJ.egna[k] || LJ.ph[k]; if (s) await klipp((LJ.egna[k] ? 'e' : 'p') + k + (LJ.egna[k]?.length || ''), s, me); }
+async function lasLjud(k) { tystna(); const me = ko; if (LJ.test) { LJ.logg.push('/' + k + '/'); if (!LJ.ph[k] && !LJ.egna[k]) LJ.saknas.add('/' + k + '/'); return true; } if (!LJ.pa || !ac) { await sover(.3); return me === ko; } const s = LJ.egna[k] || LJ.ph[k]; if (s) await klipp((LJ.egna[k] ? 'e' : 'p') + k + (LJ.egna[k]?.length || ''), s, me); return me === ko; }
 
 // ---------- Effekter ----------
 const ton = (f, t = 0, d = .2, { typ = 'sine', v = .16, till = f, a = .006 } = {}) => { const s = ac.createOscillator(), g = ac.createGain(), T = ac.currentTime + t; s.type = typ; s.frequency.setValueAtTime(f, T); s.frequency.exponentialRampToValueAtTime(Math.max(till, 1), T + d); g.gain.setValueAtTime(.0001, T); g.gain.linearRampToValueAtTime(v, T + a); g.gain.exponentialRampToValueAtTime(.0001, T + d); s.connect(g).connect(ut); s.start(T); s.stop(T + d + .02); };

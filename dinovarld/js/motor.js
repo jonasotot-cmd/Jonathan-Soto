@@ -117,7 +117,7 @@ export const traffMark = (x, y, h = 0) => { str.setFromCamera(new T.Vector2(x / 
 
 // ---------- Bilder ----------
 const tl = new T.TextureLoader(), tex = new Map();
-function hamtaBild(w) { if (!tex.has(w)) { let k; const p = new Promise(r => { k = r; }), t = tl.load(fil(w), () => k(true), undefined, () => { tex.delete(w); k(false); }); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; tex.set(w, { t, p }); } return tex.get(w); }
+function hamtaBild(w) { if (!tex.has(w)) { let k; const p = new Promise(r => { k = r; }), t = tl.load(fil(w), () => k(true), undefined, () => { tex.delete(w); bm.delete(w); k(false); }); /* nästa kort med bilden försöker hämta den igen */ t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; tex.set(w, { t, p }); } return tex.get(w); }
 export const textur = w => hamtaBild(w).t, forladda = l => Promise.all(l.map(w => hamtaBild(w).p));
 const pg = new T.PlaneGeometry(1, 1), bm = new Map();
 // En bild som står i 3D-världen. s = storlek.

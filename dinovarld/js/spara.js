@@ -24,7 +24,7 @@ export const mynt = () => Math.max(0, P.tjanat - Object.keys(P.agda).reduce((a, 
 export const stj = (id, i) => P.stj[id]?.[i] || 0, klar = id => !!P.klackt[id];
 export const oppen = i => P.set.oppet || i === 0 || klar(VARLDAR[i - 1].id) || klar(VARLDAR[i].id) || (P.stj[VARLDAR[i].id] || []).some(x => x);
 export function geStj(id, i, n) { const l = P.stj[id] ??= VARLDAR.find(v => v.id === id).spel.map(() => 0); const ny = n > l[i]; l[i] = Math.max(l[i], n); return ny; }
-export function nollstall() { const set = P.set, fig = P.figur; P = tom(); P.era = Date.now(); P.set = { ...set, t: Date.now(), oppet: false }; P.figur = fig; spara(); }
+export function nollstall() { const set = P.set, fig = P.figur, dino = P.dino; P = tom(); P.era = Date.now(); P.set = { ...set, t: Date.now(), oppet: false }; P.figur = fig; P.dino = dino; /* dinons namn hör till figuren */ spara(); }
 async function synka(skriv = true) {
   if (!min) return; if (upptagen) { igen = true; return; } upptagen = true;
   try { const doc = min.doc('varld'), s = await doc.get(); if (!s.metadata?.fromCache) { const g = s.exists ? stada(s.data()) : null; if (g) P = ihop(P, g); lokalt(); if (skriv || !g || JSON.stringify(g) !== JSON.stringify(P)) await doc.set(JSON.parse(JSON.stringify(P))); status.text = 'Framstegen sparas på ditt Claude-konto och följer med till andra enheter där du är inloggad.'; if (!skriv) vidNytt(); } }

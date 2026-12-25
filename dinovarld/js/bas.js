@@ -28,7 +28,7 @@ let sistB = ''; export const berom = slag => { const e = spar.P.set.egna, l = B.
 export const lyft = (...l) => { for (const f of l) f.gor(en(['hoppa', 'jubla', 'snurra'])); };
 // Rätt svar: stjärnor, glada figurer och beröm
 export async function bra(o, slag, ...t) { eff('ratt'); if (o) fx.stjarnor(o.isObject3D ? o.getWorldPosition(V()) : o, 18); lyft(B.hero, B.barn); await saga(...t, berom(slag)); }
-export async function inteRatt(o) { B.felet++; eff('fel'); if (o) skaka(o); B.hero.gor('nej'); await saga(en(FEL)); }
+export async function inteRatt(o) { B.felet++; eff('fel'); if (o) skaka(o); B.hero.gor('nej'); return saga(en(FEL)); }
 export const tjana = n => { spar.P.tjanat += n; B.mynt += n; eff('mynt'); ui.mynt(true); };
 export const last = w => { if (BILD[w]) spar.P.ord[w] = (spar.P.ord[w] || 0) + 1; };
 
@@ -47,7 +47,7 @@ export const stada = f => { B.stad.add(f); return f; };
 export function ordUppe(w, { x, y, b, h, d = 8, farg = B.farg, tom = false, pop = true } = {}) { const z = zon(), g = ordet(w, { farg, tom }), prick = /[ÅÄÖ]/.test(w), s = Math.min((b ?? z.ob) * 2 * halvb(d) / (g.bredd + .2), (h ?? z.oh) * 2 * halvh(d) * (prick ? .84 : 1)); g.position.copy(P(x ?? z.ox, y ?? z.oy, d)); vridTill(g); g.userData.s = s; g.userData.b = g.bredd; B.g.add(g); if (pop) { eff('pop'); poppa(g, s); } else g.scale.setScalar(s); return g; }
 // Tryck på en bokstav och hör ljudet
 export const ljudbar = (g, w) => g.b.forEach((b, i) => tryckbar(b, () => { hopp(b, .25, .3); const k = ljudFor(w, i); if (k) fonem(k); else saga(low(w)); }, { r: .6, rx: .46 }));
-export async function ljuda(g, w, ordet_ = true) { for (let i = 0; i < g.b.length; i++) { const k = ljudFor(w, i); hopp(g.b[i], .3, .34); if (k && IPA[w][i] !== '-') { await fonem(k); await vanta(.05); } else await vanta(.1); } if (ordet_) await saga(low(w)); }
+export async function ljuda(g, w, ordet_ = true) { for (let i = 0; i < g.b.length; i++) { const k = ljudFor(w, i); hopp(g.b[i], .3, .34); if (k && IPA[w][i] !== '-') { if (!(await fonem(k))) return false; await vanta(.05); } else await vanta(.1); } return ordet_ ? saga(low(w)) : true; }
 
 // ---------- Figurerna ----------
 // Marken stiger utanför mitten. Gm ger punkten på marken som verkligen syns på det stället på skärmen, så att ingen står gömd bakom en kulle.
@@ -70,9 +70,10 @@ export function hjalp(f, { t = 6, tal: nt = 2, vinkel } = {}) {
   const slut = () => { av(); h?.removeFromParent(); B.stad.delete(slut); B.tips.delete(f); }; return stada(slut);
 }
 // Väntar tills rätt sak är vald. Fel svar gör uppgiften lättare i stället för att ta slut.
-export async function valj(l, ratt, { vidFel, r, rx, dy = 0, plocka = true, hj = {} } = {}) {
+// hela: nya tryck väntar tills felvisningen är klar (när dinon springer och gräver, eller kanonen skjuter).
+export async function valj(l, ratt, { vidFel, r, rx, dy = 0, plocka = true, hela = false, hj = {} } = {}) {
   let fel = 0, las = false; const av = hjalp(() => l.find(x => ratt(x) && x.parent), hj);
-  const x = await lova(res => { for (const k of l) tryckbar(k, async () => { if (las) return; if (ratt(k)) { las = true; res(k); return; } las = true; fel++; const f = vidFel ? (B.felet++, eff('fel'), vidFel(k)) : inteRatt(k); await vanta(.5); if (plocka && fel >= 2 && l.filter(q => q.parent).length > 2) bort(k); if (fel >= 2) M.senast = M.t - 20; las = false; await f; if (fel < 3) igen(); }, { r: r ?? (k.userData.h || 1) / 2, rx: rx ?? (k.userData.b || 1) / 2, dy }); });
+  const x = await lova(res => { for (const k of l) tryckbar(k, async () => { if (las) return; if (ratt(k)) { las = true; res(k); return; } las = true; fel++; const f = vidFel ? (B.felet++, eff('fel'), vidFel(k)) : inteRatt(k); await vanta(.5); if (plocka && fel >= 2 && l.filter(q => q.parent).length > 2) bort(k); if (fel >= 2) M.senast = M.t - 20; if (hela) await f; las = false; await f; if (fel < 3 && !las) igen(); /* har ett nytt svar kommit under tiden är frågan redan gammal */ }, { r: r ?? (k.userData.h || 1) / 2, rx: rx ?? (k.userData.b || 1) / 2, dy }); });
   av(); for (const k of l) inteTryck(k); return x;
 }
 // Väntar på en serie tryck i rätt ordning, till exempel bokstäver i ett ord. nasta(i) ger de saker som är rätt just nu.
